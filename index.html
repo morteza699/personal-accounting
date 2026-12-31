@@ -887,6 +887,18 @@
     .pick-group.open .chev { transform: rotate(180deg); }
     .pick-sub { padding-inline-start: 12px; }
     .pick-sub .pick-item { padding: 9px 8px; }
+    /* v29 — افزودن سریع زیردسته در همان انتخابگر، زیر هر سرگروه */
+    .pick-add-sub {
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      width: 100%; margin: 2px 0 6px; padding: 9px 10px;
+      border: 1px dashed var(--border-2); border-radius: 12px;
+      background: transparent; color: var(--primary); font-family: inherit; font-size: 12.5px; font-weight: 700;
+    }
+    .pick-add-sub:active { background: var(--primary-tint); }
+    .pick-add-row { display: flex; align-items: center; gap: 6px; padding: 7px 0 4px; }
+    .pick-add-row .input { flex: 1; min-width: 0; font-size: 13px; padding: 8px 10px; }
+    .pick-add-row .btn { flex: none; padding: 8px 11px; font-size: 12.5px; }
+    .pick-add-err { color: var(--danger); font-size: 11.5px; font-weight: 600; padding: 0 4px 8px; }
 
     .sms-box {
       border: 1px dashed var(--border-2); border-radius: 15px; padding: 0 13px; margin-bottom: 12px;
@@ -4730,6 +4742,9 @@ function openPicker(opts) {
   _picker.items = items;
   _picker.expanded = {};
   _picker.groups = null;
+  _picker.addingGroup = null;
+  _picker.addErr = '';
+  _picker.addDraft = '';
   if (opts.grouped) {
     var gmap = new Map(), gnames = [];
     items.forEach(function (it) {
@@ -4767,21 +4782,40 @@ function renderPickerList(q) {
   q = normText(toEnDigits(q || '')).toLowerCase();
   var list = p.items.filter(function (it) { return !q || it.searchText.indexOf(q) !== -1; });
   var html = '';
-  if (p.allowClear) {
-    html += '<button class="pick-item" type="button" data-act="pick-clear"><span class="grow faint">— هیچ‌کدام (خالی) —</span></button>';
-  }
+  var clearHtml = p.allowClear
+    ? '<button class="pick-item" type="button" data-act="pick-clear"><span class="grow faint">— هیچ‌کدام (خالی) —</span></button>' : '';
   if (p.groups && !q) {
     /* v13: نمای گروه‌بندی‌شدهٔ سرگروه ← زیرمجموعه؛ با تایپ در جستجو، نتایج همهٔ گروه‌ها مسطح می‌شوند */
+    /* v29: گزینه‌های بالای فهرست (pinned) + دکمهٔ «＋ افزودن زیردسته» زیر هر سرگروه */
+    if (p.pinned && p.pinned.length) html += p.pinned.map(function (it) { return pickerItemHtml(p, it); }).join('');
     html += p.groups.map(function (g, gi) {
-      var open = !!p.expanded[gi];
+      var adding = p.addingGroup === gi;
+      var open = !!p.expanded[gi] || adding;
       var out = '<button class="pick-group' + (open ? ' open' : '') + '" type="button" data-act="pick-group" data-id="' + gi + '">' +
         '<span class="grow ellipsis">' + esc(g.name || 'بدون سرگروه') + '</span>' +
         '<span class="cnt">' + faDigits(String(g.items.length)) + '</span>' +
         '<span class="chev">' + svgIcon('chev') + '</span></button>';
-      if (open) out += '<div class="pick-sub">' + g.items.map(function (it) { return pickerItemHtml(p, it); }).join('') + '</div>';
+      if (open) {
+        out += '<div class="pick-sub">' + g.items.map(function (it) { return pickerItemHtml(p, it); }).join('');
+        if (p.allowAddInGroup) {
+          if (adding) {
+            out += '<div class="pick-add-row" id="pickAddRow">' +
+              '<input class="input" id="pickAddInput" type="text" autocomplete="off" value="' + esc(p.addDraft || '') + '" placeholder="' + esc(g.name ? ('نام زیردستهٔ جدید در «' + g.name + '»') : 'نام دستهٔ جدید (بدون سرگروه)') + '" aria-label="نام زیردستهٔ جدید">' +
+              '<button class="btn primary sm" type="button" data-act="pick-add-save">ثبت</button>' +
+              '<button class="btn ghost sm" type="button" data-act="pick-add-cancel" aria-label="انصراف از افزودن">✕</button>' +
+              '</div>' +
+              (p.addErr ? '<div class="pick-add-err" id="pickAddErr" role="alert">' + esc(p.addErr) + '</div>' : '');
+          } else {
+            out += '<button class="pick-add-sub" type="button" data-act="pick-add-sub" data-id="' + gi + '">＋ افزودن ' + (g.name ? 'زیردسته' : 'دسته') + '</button>';
+          }
+        }
+        out += '</div>';
+      }
       return out;
     }).join('');
+    html += clearHtml;
   } else {
+    html += clearHtml;
     html += list.map(function (it) { return pickerItemHtml(p, it); }).join('');
   }
   if (p.allowAdd && q) {
@@ -4815,6 +4849,90 @@ function pickerAddNew() {
   if (p.onPick) p.onPick(null, name);
 }
 function pickerCancel() { _picker = null; }
+
+/* v29 — افزودن زیردستهٔ تازه از داخل انتخابگر (زیر هر سرگروه) و انتخاب خودکار آن.
+   مدل دسته‌ها همان دو سطحی groupName است؛ هیچ ستون جدیدی در Supabase لازم نیست. */
+function pickerSubcatColor(groupName) {
+  var g = normText(groupName || '');
+  var sibs = live(state.categories).filter(function (c) { return !c.archived && c.color && catGroupName(c) === g; });
+  if (sibs.length) return sibs[0].color;
+  return CAT_COLORS[state.categories.length % CAT_COLORS.length];
+}
+function createSubcategoryInGroup(groupName, rawName, kind) {
+  var name = normText(rawName || '');
+  if (!name) return { ok: false, error: 'نام زیردسته را بنویس' };
+  var g = normText(groupName || '');
+  var k = kind === 'income' || kind === 'both' ? kind : 'expense';
+  var dup = liveCategories().find(function (c) {
+    if (normText(c.name) !== name) return false;
+    if (catGroupName(c) !== g) return false;
+    if (k === 'both' || c.kind === 'both') return true;
+    return c.kind === k;
+  });
+  if (dup) {
+    return { ok: false, error: 'زیردستهٔ «' + name + '» از قبل در ' + (g ? ('سرگروه «' + g + '»') : 'دسته‌های بدون سرگروه') + ' وجود دارد' };
+  }
+  var nc = {
+    id: uid('c'), name: name, kind: k, groupName: g,
+    color: pickerSubcatColor(g),
+    archived: false, deleted: false, createdAt: nowISO(), updatedAt: nowISO(), sample: false, _dirty: true
+  };
+  state.categories.push(nc);
+  invalidate();
+  save();
+  return { ok: true, id: nc.id, cat: nc };
+}
+function pickerAddSubStart(idx) {
+  var p = _picker; if (!p || !p.groups) return;
+  var i = parseInt(idx, 10);
+  if (!(i >= 0 && i < p.groups.length)) return;
+  p.addingGroup = i;
+  p.expanded[i] = true;
+  p.addErr = '';
+  p.addDraft = '';
+  renderPickerList('');
+  setTimeout(function () { var inp = $('pickAddInput'); if (inp) { try { inp.focus(); } catch (e) {} } }, 40);
+}
+function pickerAddSubCancel() {
+  var p = _picker; if (!p) return;
+  p.addingGroup = null; p.addErr = ''; p.addDraft = '';
+  renderPickerList('');
+}
+function pickerAddSubSave() {
+  var p = _picker; if (!p || p.addingGroup == null) return;
+  var gi = p.addingGroup;
+  var g = p.groups && p.groups[gi];
+  if (!g) return;
+  var inp = $('pickAddInput');
+  var raw = inp ? inp.value : '';
+  var name = normText(raw || '');
+  p.addDraft = raw || '';
+  if (!name) {
+    p.addErr = 'نام زیردسته را بنویس';
+    renderPickerList('');
+    toast(p.addErr, 'error');
+    return;
+  }
+  var res = p.onAddSub ? p.onAddSub(g.name || '', name, gi) : null;
+  if (!res || !res.ok) {
+    p.addErr = (res && res.error) || 'ذخیرهٔ زیردسته ممکن نشد';
+    renderPickerList('');
+    toast(p.addErr, 'error');
+    return;
+  }
+  p.addingGroup = null; p.addErr = ''; p.addDraft = '';
+  if (g && res.cat) {
+    /* همان زیردستهٔ تازه در فهرست همین انتخابگر هم جا بگیرد تا رندر مجدد آن را selected نشان دهد */
+    var newIt = { id: res.id, label: res.cat.name, color: res.cat.color, group: g.name || '', sub: '', searchText: normText(res.cat.name + ' ' + (g.name || '')).toLowerCase() };
+    g.items.push(newIt);
+    if (p.items && p.items.push) p.items.push(newIt);
+  }
+  p.expanded[gi] = true;
+  p.selectedId = res.id;
+  renderPickerList('');
+  pickerPick(res.id);
+  toast('زیردستهٔ «' + name + '» ساخته و انتخاب شد', 'ok');
+}
 
 /* ------------------------------------------------------------------ فرم تراکنش */
 var CAT_COLORS = ['#2f6fed', '#0ea5e9', '#6366f1', '#8b5cf6', '#c026d3', '#db2777', '#ef4444', '#f97316', '#f59e0b', '#84cc16', '#10b981', '#14b8a6', '#0891b2', '#4f46e5', '#9333ea', '#b45309'];
@@ -5335,6 +5453,11 @@ function pickTxCategory() {
     }),
     selectedId: txForm.categoryId,
     allowAdd: true,
+    allowAddInGroup: true,
+    onAddSub: function (groupName, newName) {
+      var kind = txForm.type === 'expense' ? 'expense' : (txForm.type === 'income' ? 'income' : 'both');
+      return createSubcategoryInGroup(groupName, newName, kind);
+    },
     onPick: function (id, newName) {
       if (newName) {
         var kind = txForm.type === 'expense' ? 'expense' : (txForm.type === 'income' ? 'income' : 'both');
@@ -5377,6 +5500,47 @@ function pickTxParty() {
         txForm.partyId = id || '';
       }
       renderTxForm({ smsOpen: qs('#smsBox') ? qs('#smsBox').open : false });
+    }
+  });
+}
+
+/* v29 — «پرداخت قسط وام»: همان انتخابگر گروه‌بندی‌شدهٔ دسته (سرگروه ← زیردسته + افزودن زیردسته)، با پیش‌فرض «قسط وام» */
+var loanPayCatId = null;
+function loanPayCatInnerHtml() {
+  var id = loanPayCatId;
+  if (id === '__new__') {
+    return '<span class="row" style="min-width:0"><span class="dot" style="background:#b45309"></span><span class="ellipsis" style="color:var(--primary)">＋ ایجاد دستهٔ «قسط وام»</span></span>';
+  }
+  if (!id) return '<span class="ph">— بدون دسته —</span>';
+  var c = getCat(id);
+  if (!c || c.deleted) return '<span class="ph">انتخاب دسته…</span>';
+  return '<span class="row" style="min-width:0"><span class="dot" style="background:' + esc(c.color || '#2f6fed') + '"></span><span class="ellipsis">' + esc(c.name) + '</span></span>';
+}
+function loanPayCatBtnHtml() { return loanPayCatInnerHtml() + svgIcon('chev'); }
+function pickLoanPayCategory() {
+  var cats = liveCategories().filter(function (c) { return c.kind === 'expense' || c.kind === 'both'; }).sort(function (a, b) {
+    var ga = catGroupName(a), gb = catGroupName(b);
+    if (ga !== gb) { if (!ga) return 1; if (!gb) return -1; return ga.localeCompare(gb, 'fa'); }
+    return String(a.name).localeCompare(String(b.name), 'fa');
+  });
+  var hasLoanCat = liveCategories().some(function (c) { return c.name === 'قسط وام'; });
+  openPicker({
+    title: 'دسته‌بندی پرداخت قسط',
+    grouped: true,
+    items: cats.map(function (c) {
+      var g = catGroupName(c);
+      var sub = c.kind === 'both' ? 'هزینه/درآمد' : (g ? '' : 'هزینه');
+      return { id: c.id, label: c.name, color: c.color || '#2f6fed', group: g, sub: sub };
+    }),
+    pinned: hasLoanCat ? [] : [{ id: '__new__', label: '＋ ایجاد دستهٔ «قسط وام»', color: '#b45309' }],
+    selectedId: loanPayCatId || '',
+    allowClear: true,
+    allowAddInGroup: true,
+    onAddSub: function (groupName, newName) { return createSubcategoryInGroup(groupName, newName, 'expense'); },
+    onPick: function (id) {
+      loanPayCatId = id || '';
+      var btn = $('pfCatBtn');
+      if (btn) btn.innerHTML = loanPayCatBtnHtml();
     }
   });
 }
@@ -5747,10 +5911,8 @@ function renderFormSheet() {
     title.textContent = isPay ? 'پرداخت قسط' : 'برگشت پرداخت قسط';
     if (isPay) {
       var loanCat = live(state.categories).find(function (x) { return !x.archived && x.name === 'قسط وام'; });
-      var expCats = liveCategories().filter(function (x) { return x.kind === 'expense' || x.kind === 'both'; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'fa'); });
-      var catOpts = '<option value="__new__"' + (!loanCat ? ' selected' : '') + '>＋ ایجاد دستهٔ «قسط وام»</option>' +
-        '<option value=""' + (loanCat ? '' : '') + '>— بدون دسته —</option>' +
-        expCats.map(function (x) { return '<option value="' + esc(x.id) + '"' + (loanCat && loanCat.id === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('');
+      /* v29: پیش‌فرض همان «قسط وام» است؛ اگر نبود، حالت «ایجاد خودکار با ذخیره» می‌ماند */
+      loanPayCatId = loanCat ? loanCat.id : '__new__';
       var pst = loanPaymentStats(pay);
       html =
         '<div class="notice" style="margin-bottom:10px"><span class="em">🏦</span><div><b>' + esc(pl.name) + '</b> — قسط ' + faDigits(String(pay.number)) + ' از ' + faDigits(String(pl.installmentsCount)) +
@@ -5760,7 +5922,10 @@ function renderFormSheet() {
         '<label class="row" style="gap:8px;margin-bottom:10px;font-size:13px"><input type="checkbox" id="pfRecord" checked style="width:18px;height:18px;accent-color:var(--primary)"> <span>ثبت هزینه در حساب‌ها</span></label>' +
         '<div id="pfTxFields">' +
           '<div class="field"><span>برداشت از حساب</span><select class="input" id="pfAccount">' + liveAccountOptions(pl.accountId || defaultAccountId(), '— انتخاب حساب —') + '</select></div>' +
-          '<div class="field"><span>دسته‌بندی</span><select class="input" id="pfCat">' + catOpts + '</select></div>' +
+          '<div class="field"><span>دسته‌بندی</span>' +
+            '<button class="picker-btn" type="button" data-act="pay-pick-cat" id="pfCatBtn" aria-label="انتخاب دستهٔ پرداخت قسط">' + loanPayCatBtnHtml() + '</button>' +
+            '<div class="tiny muted" style="margin-top:6px">پیش‌فرض «قسط وام» است؛ با باز کردن فهرست می‌توانی زیر هر سرگروه زیردستهٔ جدید هم بسازی.</div>' +
+          '</div>' +
         '</div>' +
         '<div class="sheet-foot" style="margin: 10px -16px -20px; padding-bottom: calc(12px + var(--safe-bottom));">' +
           '<button class="btn" type="button" data-act="form-cancel">انصراف</button>' +
@@ -6009,7 +6174,7 @@ function saveForm() {
     }
     var pTxId = '';
     if (record) {
-      var catSel = $('pfCat').value;
+      var catSel = loanPayCatId || '';
       var catId = catSel;
       if (catSel === '__new__') {
         var existing = live(state.categories).find(function (x) { return !x.archived && x.name === 'قسط وام'; });
@@ -9036,6 +9201,10 @@ function handleAction(act, el) {
     case 'pick-group': pickerToggleGroup(id); break;
     case 'pick-clear': pickerClear(); break;
     case 'pick-add': pickerAddNew(); break;
+    case 'pick-add-sub': pickerAddSubStart(id); break;
+    case 'pick-add-save': pickerAddSubSave(); break;
+    case 'pick-add-cancel': pickerAddSubCancel(); break;
+    case 'pay-pick-cat': pickLoanPayCategory(); break;
 
     /* وام و بدهی */
     case 'loans-sub': loansSub = el.getAttribute('data-sub') === 'debts' ? 'debts' : 'loans'; renderLoans(); break;
@@ -9183,7 +9352,25 @@ function bindAppEvents() {
       return;
     }
     if (el.id === 'pickerSearch') { renderPickerList(el.value); return; }
+    if (el.id === 'pickAddInput') {
+      if (_picker) {
+        _picker.addDraft = el.value;
+        if (_picker.addErr) {
+          _picker.addErr = '';
+          var errEl = $('pickAddErr');
+          if (errEl && errEl.parentNode && errEl.parentNode.removeChild) errEl.parentNode.removeChild(errEl);
+        }
+      }
+      return;
+    }
     if (el.id === 'repCatSearch') { repCatQuery = el.value || ''; renderRepCatPicker(); return; }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.id === 'pickAddInput') {
+      e.preventDefault();
+      pickerAddSubSave();
+    }
   });
 
   document.addEventListener('toggle', function (e) {
@@ -9348,6 +9535,19 @@ var PA = {
   },
   _getState: function () { return state; },
   _invalidate: invalidate,
+  /* v29 — انتخابگر گروهی + افزودن زیردسته زیر هر سرگروه + انتخابگر «پرداخت قسط وام» */
+  createSubcategoryInGroup: createSubcategoryInGroup,
+  _pickerUI: {
+    state: function () { return _picker; }, render: renderPickerList, toggleGroup: pickerToggleGroup,
+    addSubStart: pickerAddSubStart, addSubSave: pickerAddSubSave, addSubCancel: pickerAddSubCancel,
+    itemHtml: pickerItemHtml
+  },
+  _txCat: { pick: pickTxCategory },
+  _loanPay: {
+    pick: pickLoanPayCategory, btnHtml: loanPayCatBtnHtml,
+    catId: function () { return loanPayCatId; },
+    reset: function () { loanPayCatId = null; }
+  },
   saveNow: saveNow, save: save, loadState: loadState,
   STORAGE_KEY: STORAGE_KEY, IDB_NAME: IDB_NAME, IDB_STORE: IDB_STORE, IDB_STATE_KEY: IDB_STATE_KEY,
   _idb: { available: idbAvailable, open: paIdbOpen, get: paIdbGet, set: paIdbSet },
