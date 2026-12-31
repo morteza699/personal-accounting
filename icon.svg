@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="حسابداری زیار">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1f4b"/>
+      <stop offset=".5" stop-color="#2f6fed"/>
+      <stop offset="1" stop-color="#60a5fa"/>
+    </linearGradient>
+    <clipPath id="sq"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#sq)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <circle cx="430" cy="50" r="185" fill="#fff" opacity=".1"/>
+    <circle cx="30" cy="470" r="160" fill="#0a1a44" opacity=".28"/>
+    <!-- coin -->
+    <circle cx="154" cy="156" r="69" fill="#fbbf24"/>
+    <circle cx="154" cy="156" r="55" fill="#fde68a"/>
+    <rect x="128" y="142" width="11" height="22" rx="5.5" fill="#b45309"/>
+    <rect x="148" y="127" width="11" height="37" rx="5.5" fill="#b45309"/>
+    <rect x="168" y="113" width="11" height="51" rx="5.5" fill="#b45309"/>
+    <!-- wallet -->
+    <rect x="86" y="196" width="340" height="232" rx="43" fill="#050f2a" opacity=".28" transform="translate(0 10)"/>
+    <rect x="86" y="176" width="340" height="232" rx="43" fill="#fff"/>
+    <rect x="105" y="201" width="182" height="44" rx="15" fill="#dbeafe"/>
+    <rect x="307" y="266" width="140" height="105" rx="28" fill="#fbbf24"/>
+    <circle cx="403" cy="318" r="14" fill="#fff6d6"/>
+    <!-- bars -->
+    <rect x="128" y="338" width="28" height="42" rx="9" fill="#2f6fed"/>
+    <rect x="171" y="314" width="28" height="66" rx="9" fill="#2f6fed"/>
+    <rect x="214" y="286" width="28" height="94" rx="9" fill="#2f6fed"/>
+    <rect x="105" y="386" width="174" height="9" rx="4.5" fill="#bfdbfe"/>
+  </g>
+</svg>
