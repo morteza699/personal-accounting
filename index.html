@@ -968,6 +968,16 @@
     /* v16 — نوار باز/بستن همهٔ سرگروه‌ها */
     .cat-group-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
     .cat-group-toolbar .chip { font-size: 11.5px; padding: 4px 11px; }
+    /* v30 — ابزار «ادغام و جابه‌جایی دسته‌بندی‌ها» در تنظیمات */
+    .merge-op { border: 1px solid var(--border); border-radius: 14px; background: var(--card-2); padding: 12px; margin-top: 10px; }
+    .merge-op-title { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+    .merge-op-title svg { width: 16px; height: 16px; color: var(--primary); flex: none; }
+    .merge-op .field { margin-bottom: 8px; }
+    .merge-op .btn { width: 100%; }
+    .merge-help { font-size: 10.5px; color: var(--faint); line-height: 1.7; margin: -2px 0 8px; }
+    .merge-unassigned { align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .merge-unassigned .btn { flex: none; }
+    .merge-unassigned .grow { min-width: 140px; }
 
     details.card { padding: 0; overflow: hidden; }
     details.card > summary {
@@ -6180,7 +6190,9 @@ function saveForm() {
         var existing = live(state.categories).find(function (x) { return !x.archived && x.name === 'قسط وام'; });
         if (existing) catId = existing.id;
         else {
-          var nc = { id: uid('c'), name: 'قسط وام', kind: 'expense', color: '#b45309', archived: false, deleted: false, createdAt: nowISO(), updatedAt: nowISO(), sample: false, _dirty: true };
+          /* v30 — اگر سرگروه «وام» از قبل میان دسته‌های فعال هست، «قسط وام» خودکار زیر همان می‌نشیند */
+          var hasLoanGroup = liveCategories().some(function (x) { return catGroupName(x) === normText('وام'); });
+          var nc = { id: uid('c'), name: 'قسط وام', kind: 'expense', color: '#b45309', groupName: hasLoanGroup ? 'وام' : '', archived: false, deleted: false, createdAt: nowISO(), updatedAt: nowISO(), sample: false, _dirty: true };
           state.categories.push(nc); invalidate(); catId = nc.id;
         }
       }
@@ -7338,7 +7350,7 @@ function exportAllCsv() {
 /* ==========================================================================
    بخش ۴: تنظیمات — حساب‌ها، دسته‌ها، طرف‌حساب‌ها، بکاپ/ایمپورت، PIN، Supabase
    ========================================================================== */
-var openSections = { accounts: false, categories: false, parties: false, backup: false, lock: false, sync: false, about: false };
+var openSections = { accounts: false, categories: false, merge: false, parties: false, backup: false, lock: false, sync: false, about: false };
 var _lastImportSummary = '';
 var _lastGroupImportSummary = '';
 
@@ -7444,6 +7456,296 @@ function settingsCategoriesHtml(uc) {
     '<input type="file" id="catGroupFile" class="input mt-8" accept=".json,application/json" style="padding:8px;font-size:13px">' +
     '<button class="btn soft block mt-8" type="button" data-act="cat-group-import">' + svgIcon('upload') + ' اعمال گروه‌بندی</button>' +
     (_lastGroupImportSummary ? '<div class="notice mt-8"><span class="em">' + svgIcon('check') + '</span><div id="catGroupSummary">' + esc(_lastGroupImportSummary) + '</div></div>' : '');
+  return html;
+}
+
+/* ==========================================================================
+   v30 — ادغام و جابه‌جایی دسته‌بندی‌ها + مهاجرت یک‌بارهٔ سرگروه «قسط وام» و «سایر»
+   همهٔ عملیات فقط روی دادهٔ کاربر (state + همگام‌سازی Supabase) اجرا می‌شوند و
+   هیچ دادهٔ شخصی یا دستهٔ خاصی را خودکار تغییر نمی‌دهند؛ جز دو مهاجرت عمومی زیر.
+   ========================================================================== */
+var V30_GROUP_MIGRATIONS = [
+  { catName: 'قسط وام', groupName: 'وام' },
+  { catName: 'سایر', groupName: 'منزل / مسکن' }
+];
+
+/* مهاجرت یک‌باره و idempotent: فقط دستهٔ بدون سرگروه با نام دقیقِ مقرر را وقتی سرگروه مقصد
+   از قبل میان دسته‌های فعال وجود دارد به همان سرگروه می‌برد. kind/color/id و تراکنش‌ها دست‌نخورده. */
+function migrateV30CategoryGroups() {
+  if (!state || !state.settings) return 0;
+  if (state.settings.v30GroupMigrationDone) return 0;
+  var liveCats = liveCategories();
+  var now = nowISO();
+  var changed = 0;
+  for (var i = 0; i < V30_GROUP_MIGRATIONS.length; i++) {
+    var rule = V30_GROUP_MIGRATIONS[i];
+    var targetGroup = normText(rule.groupName);
+    var hasGroup = liveCats.some(function (c) { return catGroupName(c) === targetGroup; });
+    if (!hasGroup) continue;
+    var wantedName = normText(rule.catName);
+    for (var j = 0; j < liveCats.length; j++) {
+      var c = liveCats[j];
+      if (!c || catGroupName(c) !== '' || normText(c.name) !== wantedName) continue;
+      c.groupName = targetGroup;
+      c.updatedAt = now;
+      c._dirty = true;
+      changed++;
+    }
+  }
+  state.settings.v30GroupMigrationDone = true;
+  if (changed > 0) { invalidate(); save(); }
+  return changed;
+}
+
+function mergeUnassignedCount(st) {
+  st = st || state;
+  var n = 0;
+  var txs = (st && st.transactions) || [];
+  for (var i = 0; i < txs.length; i++) {
+    var t = txs[i];
+    if (t && !t.deleted && t.type === 'unassigned') n++;
+  }
+  return n;
+}
+function mergeCatOptionLabel(c, uc) {
+  var n = (uc && uc.cats) ? (uc.cats.get(c.id) || 0) : 0;
+  var g = catGroupName(c);
+  return c.name + ' — ' + faDigits(String(n)) + ' تراکنش' + (g ? ' · ' + g : '');
+}
+function mergeGroupOptionLabel(g) {
+  var gn = normText(g);
+  var cats = liveCategories().filter(function (c) { return catGroupName(c) === gn; });
+  return g + ' — ' + faDigits(String(cats.length)) + ' دسته';
+}
+function mergeCatConfirmText(fromName, toName, count) {
+  return faDigits(String(count)) + ' تراکنش از «' + fromName + '» به «' + toName + '» منتقل می‌شوند و دستهٔ «' + fromName + '» بایگانی/حذف نرم (deleted: true، قابل برگشت) می‌شود.';
+}
+
+
+function findLiveCategoryById(id) {
+  var cats = (state && state.categories) || [];
+  for (var i = 0; i < cats.length; i++) {
+    var c = cats[i];
+    if (c && !c.deleted && !c.archived && c.id === id) return c;
+  }
+  return null;
+}
+
+/* ادغام دستهٔ مبدأ در مقصد: انتقال همهٔ تراکنش‌های فعال + حذف نرم/بایگانی دستهٔ مبدأ */
+function mergeCategoryInto(fromId, toId) {
+  if (!fromId || !toId || fromId === toId) return -1;
+  var from = findLiveCategoryById(fromId);
+  var to = findLiveCategoryById(toId);
+  if (!from || !to) return -1;
+  var moved = 0, now = nowISO();
+  var txs = (state && state.transactions) || [];
+  for (var i = 0; i < txs.length; i++) {
+    var t = txs[i];
+    if (!t || t.deleted || t.categoryId !== fromId) continue;
+    t.categoryId = toId;
+    t.updatedAt = now;
+    t._dirty = true;
+    moved++;
+  }
+  if (state.settings && state.settings.lastCategoryId === fromId) state.settings.lastCategoryId = toId;
+  from.archived = true;
+  from.deleted = true;
+  from.updatedAt = now;
+  from._dirty = true;
+  invalidate();
+  save();
+  renderAll();
+  return moved;
+}
+
+/* جابه‌جایی یک دسته به سرگروه دیگر (نام خالی = بدون سرگروه) */
+function moveCategoryToGroup(catId, groupName) {
+  var c = findLiveCategoryById(catId);
+  if (!c) return false;
+  var gn = normText(groupName || '');
+  if (catGroupName(c) === gn) return false;
+  c.groupName = gn;
+  c.updatedAt = nowISO();
+  c._dirty = true;
+  invalidate();
+  save();
+  renderAll();
+  return true;
+}
+
+/* ادغام سرگروه مبدأ در مقصد: سرگروه همهٔ دسته‌های زندهٔ مبدأ به مقصد تغییر می‌کند */
+function mergeGroupInto(fromGroup, toGroup) {
+  var fromG = normText(fromGroup || ''), toG = normText(toGroup || '');
+  if (!fromG || !toG || fromG === toG) return -1;
+  var liveCats = liveCategories();
+  var hasFrom = liveCats.some(function (c) { return catGroupName(c) === fromG; });
+  var hasTo = liveCats.some(function (c) { return catGroupName(c) === toG; });
+  if (!hasFrom || !hasTo) return -1;
+  var cats = (state && state.categories) || [];
+  var now = nowISO(), moved = 0;
+  for (var i = 0; i < cats.length; i++) {
+    var c = cats[i];
+    if (!c || c.deleted || catGroupName(c) !== fromG) continue;
+    c.groupName = toG;
+    c.updatedAt = now;
+    c._dirty = true;
+    moved++;
+  }
+  if (moved > 0) { invalidate(); save(); renderAll(); }
+  return moved;
+}
+
+function mergeJumpUnassigned() {
+  txFilters.search = '';
+  txFilters.type = 'unassigned';
+  txFilters.accountId = '';
+  txFilters.categoryId = '';
+  txFilters.partyId = '';
+  txFilters.from = '';
+  txFilters.to = '';
+  txMode = 'all';
+  txLimit = 60;
+  txFiltersOpen = true;
+  switchTab('tx', { force: true });
+  return txFilters.type;
+}
+
+function mergeCategoryAsk() {
+  var fromId = $('mgCatFrom') ? $('mgCatFrom').value : '';
+  var toId = $('mgCatTo') ? $('mgCatTo').value : '';
+  var from = findLiveCategoryById(fromId), to = findLiveCategoryById(toId);
+  if (!from || !to) { toast('دستهٔ مبدأ و مقصد را انتخاب کن', 'error'); return; }
+  if (from.id === to.id) { toast('دستهٔ مبدأ و مقصد نباید یکی باشند', 'error'); return; }
+  var n = 0, txs = (state && state.transactions) || [];
+  for (var i = 0; i < txs.length; i++) if (txs[i] && !txs[i].deleted && txs[i].categoryId === fromId) n++;
+  confirmDialog({
+    title: 'ادغام دو دسته‌بندی',
+    message: mergeCatConfirmText(from.name, to.name, n),
+    okText: 'ادغام کن', cancelText: 'انصراف', danger: true
+  }).then(function (ok) {
+    if (!ok) return;
+    var moved = mergeCategoryInto(fromId, toId);
+    if (moved < 0) { toast('ادغام انجام نشد', 'error'); return; }
+    toast(faDigits(String(moved)) + ' تراکنش به «' + to.name + '» منتقل شد', 'ok');
+  });
+}
+
+function mergeMoveAsk() {
+  var catId = $('mgMoveCat') ? $('mgMoveCat').value : '';
+  var pick = $('mgMoveGroupPick') ? $('mgMoveGroupPick').value : '';
+  var gname;
+  if (pick === '__new__') {
+    gname = normText($('mgMoveGroupNew') ? $('mgMoveGroupNew').value : '');
+    if (!gname) { toast('نام سرگروه تازه را بنویس', 'error'); return; }
+  } else {
+    gname = normText(pick);
+  }
+  var c = findLiveCategoryById(catId);
+  if (!c) { toast('دسته را انتخاب کن', 'error'); return; }
+  var changed = moveCategoryToGroup(catId, gname);
+  if (!changed) { toast('سرگروه این دسته همین است', 'ok'); return; }
+  toast(gname ? ('دسته به سرگروه «' + gname + '» منتقل شد') : 'دسته از سرگروه خارج شد', 'ok');
+}
+
+function mergeGroupAsk() {
+  var fromG = normText($('mgGroupFrom') ? $('mgGroupFrom').value : '');
+  var toG = normText($('mgGroupTo') ? $('mgGroupTo').value : '');
+  if (!fromG || !toG) { toast('سرگروه مبدأ و مقصد را انتخاب کن', 'error'); return; }
+  if (fromG === toG) { toast('سرگروه مبدأ و مقصد نباید یکی باشند', 'error'); return; }
+  var liveCats = liveCategories();
+  if (!liveCats.some(function (c) { return catGroupName(c) === fromG; }) || !liveCats.some(function (c) { return catGroupName(c) === toG; })) {
+    toast('سرگروه انتخاب‌شده پیدا نشد', 'error'); return;
+  }
+  var n = live(state.categories).filter(function (c) { return catGroupName(c) === fromG; }).length;
+  confirmDialog({
+    title: 'ادغام دو سرگروه',
+    message: faDigits(String(n)) + ' دسته از سرگروه «' + fromG + '» به سرگروه «' + toG + '» منتقل می‌شوند.',
+    okText: 'ادغام کن', cancelText: 'انصراف', danger: true
+  }).then(function (ok) {
+    if (!ok) return;
+    var moved = mergeGroupInto(fromG, toG);
+    if (moved < 0) { toast('ادغام انجام نشد', 'error'); return; }
+    toast(faDigits(String(moved)) + ' دسته به سرگروه «' + toG + '» منتقل شد', 'ok');
+  });
+}
+
+function settingsMergeHtml(uc) {
+  uc = uc || usageCounts();
+  var cats = liveCategories().slice().sort(function (a, b) {
+    var ga = catGroupName(a), gb = catGroupName(b);
+    if (ga !== gb) { if (!ga) return 1; if (!gb) return -1; return ga.localeCompare(gb, 'fa'); }
+    return String(a.name).localeCompare(String(b.name), 'fa');
+  });
+  var groups = categoryGroupNames();
+  var unCount = mergeUnassignedCount();
+  var html = '';
+  if (unCount > 0) {
+    html += '<div class="notice amber merge-unassigned" data-merge-unassigned="' + unCount + '">' +
+      '<span class="em">' + svgIcon('alert') + '</span>' +
+      '<div class="grow"><b>' + faDigits(String(unCount)) + ' تراکنش بدون حساب</b>' +
+      '<br><span class="tiny">در هیچ حسابی اثر ندارند؛ برای بررسی و فیلتر مستقیم در تب تراکنش‌ها.</span></div>' +
+      '<button class="btn sm soft" type="button" data-act="merge-jump-unassigned">نمایش در تراکنش‌ها</button>' +
+      '</div>';
+  }
+  html += '<div class="notice"><span class="em">' + svgIcon('lock') + '</span><div>این ابزارها فقط دسته‌ها و تراکنش‌های خودت را تغییر می‌دهند و بلافاصله با Supabase همگام می‌شوند. ادغام دسته، دستهٔ مبدأ را <b>حذف نرم</b> می‌کند (قابل برگشت با پشتیبان) و هیچ تراکنشی حذف نمی‌شود.</div></div>';
+
+  /* ۱) ادغام دو دسته‌بندی */
+  html += '<div class="merge-op" data-merge-op="category">' +
+    '<div class="merge-op-title">' + svgIcon('tag') + ' ۱) ادغام دو دسته‌بندی</div>';
+  if (cats.length < 2) {
+    html += '<div class="tiny muted">برای ادغام دو دسته، حداقل دو دستهٔ فعال لازم است.</div>';
+  } else {
+    var optsFrom = cats.map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(mergeCatOptionLabel(c, uc)) + '</option>';
+    }).join('');
+    var optsTo = cats.map(function (c, i) {
+      return '<option value="' + esc(c.id) + '"' + (i === 1 ? ' selected' : '') + '>' + esc(mergeCatOptionLabel(c, uc)) + '</option>';
+    }).join('');
+    html += '<div class="field"><span>دستهٔ مبدأ (منتقل‌شونده)</span><select class="input" id="mgCatFrom">' + optsFrom + '</select></div>' +
+      '<div class="field"><span>دستهٔ مقصد</span><select class="input" id="mgCatTo">' + optsTo + '</select></div>' +
+      '<div class="merge-help">همهٔ تراکنش‌های دستهٔ مبدأ به دستهٔ مقصد منتقل می‌شوند؛ دستهٔ مبدأ بایگانی/حذف نرم می‌شود (قابل برگشت) و تراکنشی حذف نمی‌شود.</div>' +
+      '<button class="btn danger sm" type="button" data-act="merge-cat-run">' + svgIcon('swap') + ' ادغام دسته‌ها</button>';
+  }
+  html += '</div>';
+
+  /* ۲) جابه‌جایی دسته به سرگروه دیگر */
+  html += '<div class="merge-op" data-merge-op="move">' +
+    '<div class="merge-op-title">' + svgIcon('swap') + ' ۲) جابه‌جایی دسته به سرگروه دیگر</div>';
+  if (!cats.length) {
+    html += '<div class="tiny muted">هنوز دسته‌ای برای جابه‌جایی نداری.</div>';
+  } else {
+    var moveCatOpts = cats.map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(c.name + (catGroupName(c) ? ' · فعلی: ' + catGroupName(c) : ' · بدون سرگروه')) + '</option>';
+    }).join('');
+    var groupSelOpts = '<option value="">— بدون سرگروه —</option>' + groups.map(function (g) {
+      return '<option value="' + esc(g) + '">' + esc(g) + '</option>';
+    }).join('') + '<option value="__new__">＋ سرگروه تازه…</option>';
+    html += '<div class="field"><span>دسته</span><select class="input" id="mgMoveCat">' + moveCatOpts + '</select></div>' +
+      '<div class="field"><span>سرگروه مقصد</span><select class="input" id="mgMoveGroupPick">' + groupSelOpts + '</select></div>' +
+      '<div class="field"><span>یا نام سرگروه تازه (اگر «＋ سرگروه تازه…» را انتخاب کردی)</span><input class="input" id="mgMoveGroupNew" placeholder="مثلاً سرگروه جدید" autocomplete="off"></div>' +
+      '<div class="merge-help">با انتخاب «— بدون سرگروه —» دسته از سرگروه فعلی خارج می‌شود.</div>' +
+      '<button class="btn soft sm" type="button" data-act="merge-move-run">' + svgIcon('swap') + ' انتقال دسته به سرگروه</button>';
+  }
+  html += '</div>';
+
+  /* ۳) ادغام دو سرگروه */
+  html += '<div class="merge-op" data-merge-op="group">' +
+    '<div class="merge-op-title">' + svgIcon('tag') + ' ۳) ادغام دو سرگروه</div>';
+  if (groups.length < 2) {
+    html += '<div class="tiny muted">برای ادغام دو سرگروه، حداقل دو سرگروه فعال لازم است.</div>';
+  } else {
+    var gFromOpts = groups.map(function (g) {
+      return '<option value="' + esc(g) + '">' + esc(mergeGroupOptionLabel(g)) + '</option>';
+    }).join('');
+    var gToOpts = groups.map(function (g, i) {
+      return '<option value="' + esc(g) + '"' + (i === 1 ? ' selected' : '') + '>' + esc(mergeGroupOptionLabel(g)) + '</option>';
+    }).join('');
+    html += '<div class="field"><span>سرگروه مبدأ</span><select class="input" id="mgGroupFrom">' + gFromOpts + '</select></div>' +
+      '<div class="field"><span>سرگروه مقصد</span><select class="input" id="mgGroupTo">' + gToOpts + '</select></div>' +
+      '<div class="merge-help">همهٔ دسته‌های سرگروه مبدأ زیر سرگروه مقصد قرار می‌گیرند؛ تراکنش‌ها و دسته‌ها حذف نمی‌شوند.</div>' +
+      '<button class="btn soft sm" type="button" data-act="merge-group-run">' + svgIcon('swap') + ' ادغام سرگروه‌ها</button>';
+  }
+  html += '</div>';
   return html;
 }
 
@@ -7961,6 +8263,7 @@ function renderSettings() {
 
   html += section('accounts', 'حساب‌ها', 'wallet', faDigits(String(live(state.accounts).length)), settingsAccountsHtml());
   html += section('categories', 'دسته‌بندی‌ها', 'tag', faDigits(String(live(state.categories).filter(function (c) { return !c.archived; }).length)), settingsCategoriesHtml(uc));
+  html += section('merge', 'ادغام و جابه‌جایی دسته‌بندی‌ها', 'swap', '', settingsMergeHtml(uc));
   html += section('parties', 'طرف‌حساب‌ها', 'users', faDigits(String(live(state.parties).filter(function (p) { return !p.archived; }).length)), settingsPartiesHtml(uc));
   html += section('backup', 'ایمپورت و بکاپ', 'download', '', settingsBackupHtml());
   html += section('lock', 'قفل رمز (PIN)', 'lock', state.settings.pinHash ? 'فعال' : '', settingsLockHtml());
@@ -9251,6 +9554,12 @@ function handleAction(act, el) {
     case 'party-edit': openForm('party', { id: id }); break;
     case 'party-del': deletePartyById(id); break;
 
+    /* v30 — ادغام و جابه‌جایی دسته‌بندی‌ها */
+    case 'merge-cat-run': mergeCategoryAsk(); break;
+    case 'merge-move-run': mergeMoveAsk(); break;
+    case 'merge-group-run': mergeGroupAsk(); break;
+    case 'merge-jump-unassigned': mergeJumpUnassigned(); break;
+
     /* بکاپ */
     case 'export-json': exportBackupJson(); break;
     case 'export-csv-all': exportAllCsv(); break;
@@ -9411,6 +9720,8 @@ function registerSW() {
 }
 
 function bootFinish() {
+  /* v30 — مهاجرت یک‌بارهٔ سرگروه دسته‌های «قسط وام» و «سایر» درست بعد از بارگذاری state */
+  if (!_demoMode) { try { migrateV30CategoryGroups(); } catch (e) {} }
   loadPrivacy();
   bindGlobalEvents();
   bindAppEvents();
@@ -9537,6 +9848,17 @@ var PA = {
   _invalidate: invalidate,
   /* v29 — انتخابگر گروهی + افزودن زیردسته زیر هر سرگروه + انتخابگر «پرداخت قسط وام» */
   createSubcategoryInGroup: createSubcategoryInGroup,
+  /* v30 — ادغام و جابه‌جایی دسته‌بندی‌ها + مهاجرت یک‌بارهٔ سرگروه‌ها */
+  migrateV30CategoryGroups: migrateV30CategoryGroups,
+  _merge: {
+    migrate: migrateV30CategoryGroups,
+    mergeCategory: mergeCategoryInto, moveCategoryToGroup: moveCategoryToGroup, mergeGroup: mergeGroupInto,
+    askMergeCategory: mergeCategoryAsk, askMoveCategory: mergeMoveAsk, askMergeGroup: mergeGroupAsk,
+    jumpUnassigned: mergeJumpUnassigned, unassignedCount: mergeUnassignedCount,
+    confirmText: mergeCatConfirmText, html: settingsMergeHtml,
+    filters: function () { return txFilters; }, mode: function () { return txMode; },
+    flags: function () { return { open: !!txFiltersOpen, limit: txLimit }; }
+  },
   _pickerUI: {
     state: function () { return _picker; }, render: renderPickerList, toggleGroup: pickerToggleGroup,
     addSubStart: pickerAddSubStart, addSubSave: pickerAddSubSave, addSubCancel: pickerAddSubCancel,
