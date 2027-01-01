@@ -900,6 +900,17 @@
     .pick-add-row .btn { flex: none; padding: 8px 11px; font-size: 12.5px; }
     .pick-add-err { color: var(--danger); font-size: 11.5px; font-weight: 600; padding: 0 4px 8px; }
 
+    /* v31 — دکمه‌های انتخابگر ابزار ادغام/جابه‌جایی دسته‌بندی‌ها و نشان تعداد */
+    .merge-pick-btn { align-items: center; }
+    .merge-pick-main { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .merge-pick-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; text-align: start; }
+    .merge-pick-meta .crumb { font-size: 11px; color: var(--faint); line-height: 1.35; }
+    .merge-pick-meta .nm { font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+    .merge-pick-main .cnt-badge {
+      flex: none; white-space: nowrap; font-size: 11px; font-weight: 600;
+      color: var(--faint); background: var(--fill); border-radius: 999px; padding: 2px 8px;
+    }
+
     .sms-box {
       border: 1px dashed var(--border-2); border-radius: 15px; padding: 0 13px; margin-bottom: 12px;
       background: var(--card-2);
@@ -4744,10 +4755,15 @@ function setTxRange(kind) {
 
 /* ------------------------------------------------------------------ انتخابگر عمومی */
 var _picker = null;
+/* v31 — نرمال‌سازی جستجوی انتخابگر: ارقام انگلیسی→فارسی، ي/ك عربی، نیم‌فاصله و فاصله‌های اضافه */
+function pickerSearchNorm(v) {
+  return normText(toEnDigits(v == null ? '' : v)).toLowerCase().replace(/\u200c/g, ' ').replace(/\s+/g, ' ').trim();
+}
 function openPicker(opts) {
   _picker = opts;
   var items = opts.items.map(function (it) {
-    return Object.assign({}, it, { searchText: normText(it.label + ' ' + (it.sub || '') + ' ' + (it.group || '')).toLowerCase() });
+    var base = pickerSearchNorm(it.label + ' ' + (it.sub || '') + ' ' + (it.group || ''));
+    return Object.assign({}, it, { searchText: base + ' | ' + base.replace(/\s+/g, '') });
   });
   _picker.items = items;
   _picker.expanded = {};
@@ -4780,17 +4796,19 @@ function openPicker(opts) {
   setTimeout(function () { try { $('pickerSearch').focus(); } catch (e) {} }, 160);
 }
 function pickerItemHtml(p, it) {
-  return '<button class="pick-item' + (p.selectedId && it.id === p.selectedId ? ' selected' : '') + '" type="button" data-act="pick-item" data-id="' + esc(it.id) + '">' +
+  var isSel = p.selectedId != null && p.selectedId !== false && it.id === p.selectedId;
+  return '<button class="pick-item' + (isSel ? ' selected' : '') + '" type="button" data-act="pick-item" data-id="' + esc(it.id) + '">' +
     (it.color ? '<span class="dot" style="background:' + esc(it.color) + '"></span>' : '') +
     '<span class="grow ellipsis">' + esc(it.label) + '</span>' +
     (it.sub ? '<span class="cnt">' + esc(it.sub) + '</span>' : '') +
-    (p.selectedId && it.id === p.selectedId ? svgIcon('check') : '') +
+    (isSel ? svgIcon('check') : '') +
     '</button>';
 }
 function renderPickerList(q) {
   var p = _picker; if (!p) return;
-  q = normText(toEnDigits(q || '')).toLowerCase();
-  var list = p.items.filter(function (it) { return !q || it.searchText.indexOf(q) !== -1; });
+  q = pickerSearchNorm(q || '');
+  var qCompact = q.replace(/\s+/g, '');
+  var list = p.items.filter(function (it) { return !q || it.searchText.indexOf(q) !== -1 || (qCompact && it.searchText.indexOf(qCompact) !== -1); });
   var html = '';
   var clearHtml = p.allowClear
     ? '<button class="pick-item" type="button" data-act="pick-clear"><span class="grow faint">— هیچ‌کدام (خالی) —</span></button>' : '';
@@ -4807,7 +4825,7 @@ function renderPickerList(q) {
         '<span class="chev">' + svgIcon('chev') + '</span></button>';
       if (open) {
         out += '<div class="pick-sub">' + g.items.map(function (it) { return pickerItemHtml(p, it); }).join('');
-        if (p.allowAddInGroup) {
+        if (p.allowAddInGroup && p.allowInlineAdd !== false) {
           if (adding) {
             out += '<div class="pick-add-row" id="pickAddRow">' +
               '<input class="input" id="pickAddInput" type="text" autocomplete="off" value="' + esc(p.addDraft || '') + '" placeholder="' + esc(g.name ? ('نام زیردستهٔ جدید در «' + g.name + '»') : 'نام دستهٔ جدید (بدون سرگروه)') + '" aria-label="نام زیردستهٔ جدید">' +
@@ -4828,7 +4846,7 @@ function renderPickerList(q) {
     html += clearHtml;
     html += list.map(function (it) { return pickerItemHtml(p, it); }).join('');
   }
-  if (p.allowAdd && q) {
+  if (p.allowAdd && q && p.allowInlineAdd !== false) {
     html += '<button class="pick-item" type="button" data-act="pick-add"><span class="dot" style="background:var(--primary)"></span><span class="grow add-new">＋ افزودن «' + esc(normText($('pickerSearch').value)) + '»</span></button>';
   }
   if (!html) html = '<div class="empty small" style="padding:20px">موردی پیدا نشد</div>';
@@ -7521,6 +7539,141 @@ function mergeCatConfirmText(fromName, toName, count) {
   return faDigits(String(count)) + ' تراکنش از «' + fromName + '» به «' + toName + '» منتقل می‌شوند و دستهٔ «' + fromName + '» بایگانی/حذف نرم (deleted: true، قابل برگشت) می‌شود.';
 }
 
+/* v31 — انتخابگر جستجوپذیر و گروه‌بندی‌شده (openPicker) به‌جای <select> بومی در ابزار ادغام/جابه‌جایی.
+   انتخاب‌های جاری در mergeSel نگه داشته می‌شوند تا بعد از رندر دوبارهٔ تنظیمات هم حفظ شوند. */
+var mergeSel = { catFrom: '', catTo: '', moveCat: '', moveGroup: '', groupFrom: '', groupTo: '' };
+var MERGE_SEL_ROLES = ['catFrom', 'catTo', 'moveCat', 'groupFrom', 'groupTo'];
+
+function mergeResetSel() {
+  mergeSel = { catFrom: '', catTo: '', moveCat: '', moveGroup: '', groupFrom: '', groupTo: '' };
+}
+function mergeCatsSorted() {
+  return liveCategories().slice().sort(function (a, b) {
+    var ga = catGroupName(a), gb = catGroupName(b);
+    if (ga !== gb) { if (!ga) return 1; if (!gb) return -1; return ga.localeCompare(gb, 'fa'); }
+    return String(a.name).localeCompare(String(b.name), 'fa');
+  });
+}
+/* تعداد زندهٔ تراکنش‌های هر دسته (تراکنش‌های حذف‌نشده) */
+function mergeCatTxCount(catId) {
+  var txs = (state && state.transactions) || [], n = 0;
+  for (var i = 0; i < txs.length; i++) {
+    var t = txs[i];
+    if (t && !t.deleted && t.categoryId === catId) n++;
+  }
+  return n;
+}
+/* تعداد دسته‌های زندهٔ یک سرگروه */
+function mergeGroupCatCount(g) {
+  var gn = normText(g || '');
+  var n = 0, cats = liveCategories();
+  for (var i = 0; i < cats.length; i++) if (catGroupName(cats[i]) === gn) n++;
+  return n;
+}
+/* انتخاب‌های بی‌اعتبار (بعد از ادغام/حذف) را پاک می‌کند */
+function mergeSanitizeSel() {
+  var cats = liveCategories(), groups = categoryGroupNames();
+  for (var i = 0; i < MERGE_SEL_ROLES.length; i++) {
+    var k = MERGE_SEL_ROLES[i], v = mergeSel[k];
+    if (!v) continue;
+    if (k === 'groupFrom' || k === 'groupTo') {
+      if (groups.indexOf(v) === -1) mergeSel[k] = '';
+    } else if (!cats.some(function (c) { return c.id === v; })) {
+      mergeSel[k] = '';
+    }
+  }
+  var mg = mergeSel.moveGroup;
+  if (mg && mg !== '__new__' && groups.indexOf(mg) === -1) mergeSel.moveGroup = '';
+}
+function mergeCatBtnInner(role) {
+  var c = mergeSel[role] ? findLiveCategoryById(mergeSel[role]) : null;
+  if (!c) return '<span class="ph">انتخاب دسته…</span>';
+  var g = catGroupName(c);
+  return '<span class="merge-pick-main">' +
+    '<span class="dot" style="background:' + esc(c.color || '#2f6fed') + '"></span>' +
+    '<span class="merge-pick-meta">' +
+      '<span class="crumb ellipsis">' + esc(g ? ('سرگروه: ' + g) : 'بدون سرگروه') + '</span>' +
+      '<span class="nm ellipsis">' + esc(c.name) + '</span>' +
+    '</span>' +
+    '<span class="cnt-badge">' + faDigits(String(mergeCatTxCount(c.id))) + ' تراکنش</span>' +
+  '</span>';
+}
+function mergeCatBtnHtml(role) { return mergeCatBtnInner(role) + svgIcon('chev'); }
+function mergeGroupBtnInner(role) {
+  if (role === 'moveGroup') {
+    if (mergeSel.moveGroup === '__new__') {
+      return '<span class="merge-pick-main"><span class="merge-pick-meta"><span class="nm ellipsis">＋ سرگروه تازه…</span></span></span>';
+    }
+    if (!mergeSel.moveGroup) {
+      return '<span class="merge-pick-main"><span class="merge-pick-meta"><span class="nm ellipsis faint">— بدون سرگروه —</span></span></span>';
+    }
+  }
+  var g = mergeSel[role] || '';
+  if (!g) return '<span class="ph">انتخاب سرگروه…</span>';
+  return '<span class="merge-pick-main">' +
+    '<span class="merge-pick-meta"><span class="nm ellipsis">' + esc(g) + '</span></span>' +
+    '<span class="cnt-badge">' + faDigits(String(mergeGroupCatCount(g))) + ' دسته</span>' +
+  '</span>';
+}
+function mergeGroupBtnHtml(role) { return mergeGroupBtnInner(role) + svgIcon('chev'); }
+function updateMergeToolDom() {
+  var btns = {
+    mgCatFromBtn: mergeCatBtnHtml('catFrom'),
+    mgCatToBtn: mergeCatBtnHtml('catTo'),
+    mgMoveCatBtn: mergeCatBtnHtml('moveCat'),
+    mgMoveGroupBtn: mergeGroupBtnHtml('moveGroup'),
+    mgGroupFromBtn: mergeGroupBtnHtml('groupFrom'),
+    mgGroupToBtn: mergeGroupBtnHtml('groupTo')
+  };
+  Object.keys(btns).forEach(function (id) { var el = $(id); if (el) el.innerHTML = btns[id]; });
+  var wrap = $('mgMoveGroupNewWrap');
+  if (wrap && wrap.classList && wrap.classList.toggle) wrap.classList.toggle('hidden', mergeSel.moveGroup !== '__new__');
+}
+/* انتخابگر جستجوپذیر دسته (گروه‌بندی‌شده، با تعداد زندهٔ تراکنش؛ بدون «افزودن زیردسته») */
+function mergeOpenCatPicker(role) {
+  var cats = mergeCatsSorted();
+  if (!cats.length) { toast('دستهٔ فعالی برای انتخاب نیست', 'error'); return; }
+  var titles = { catFrom: 'انتخاب دستهٔ مبدأ (منتقل‌شونده)', catTo: 'انتخاب دستهٔ مقصد', moveCat: 'انتخاب دسته برای جابه‌جایی' };
+  openPicker({
+    title: titles[role] || 'انتخاب دسته‌بندی',
+    grouped: true,
+    items: cats.map(function (c) {
+      return { id: c.id, label: c.name, color: c.color || '#2f6fed', group: catGroupName(c),
+        sub: faDigits(String(mergeCatTxCount(c.id))) + ' تراکنش' };
+    }),
+    selectedId: mergeSel[role] || '',
+    allowInlineAdd: false,
+    allowAdd: false,
+    onPick: function (id) { mergeSel[role] = id || ''; updateMergeToolDom(); }
+  });
+}
+/* انتخابگر جستجوپذیر سرگروه (با تعداد دسته‌های هر سرگروه؛ برای جابه‌جایی: بدون سرگروه + سرگروه تازه) */
+function mergeOpenGroupPicker(role) {
+  var groups = categoryGroupNames();
+  var items = [];
+  if (role === 'moveGroup') items.push({ id: '', label: '— بدون سرگروه —', sub: '' });
+  groups.forEach(function (g) {
+    items.push({ id: g, label: g, sub: faDigits(String(mergeGroupCatCount(g))) + ' دسته' });
+  });
+  if (role === 'moveGroup') items.push({ id: '__new__', label: '＋ سرگروه تازه…', sub: 'نام تازه' });
+  if (!items.length) { toast('سرگروهی برای انتخاب نیست', 'error'); return; }
+  var titles = { moveGroup: 'انتخاب سرگروه مقصد', groupFrom: 'انتخاب سرگروه مبدأ', groupTo: 'انتخاب سرگروه مقصد' };
+  openPicker({
+    title: titles[role] || 'انتخاب سرگروه',
+    items: items,
+    selectedId: role === 'moveGroup' ? (mergeSel.moveGroup || '') : (mergeSel[role] || ''),
+    allowInlineAdd: false,
+    allowAdd: false,
+    onPick: function (id) {
+      mergeSel[role] = id || '';
+      updateMergeToolDom();
+      if (role === 'moveGroup' && mergeSel.moveGroup === '__new__') {
+        setTimeout(function () { var inp = $('mgMoveGroupNew'); if (inp) { try { inp.focus(); } catch (e) {} } }, 60);
+      }
+    }
+  });
+}
+
 
 function findLiveCategoryById(id) {
   var cats = (state && state.categories) || [];
@@ -7611,8 +7764,8 @@ function mergeJumpUnassigned() {
 }
 
 function mergeCategoryAsk() {
-  var fromId = $('mgCatFrom') ? $('mgCatFrom').value : '';
-  var toId = $('mgCatTo') ? $('mgCatTo').value : '';
+  var fromId = mergeSel.catFrom || '';
+  var toId = mergeSel.catTo || '';
   var from = findLiveCategoryById(fromId), to = findLiveCategoryById(toId);
   if (!from || !to) { toast('دستهٔ مبدأ و مقصد را انتخاب کن', 'error'); return; }
   if (from.id === to.id) { toast('دستهٔ مبدأ و مقصد نباید یکی باشند', 'error'); return; }
@@ -7631,8 +7784,8 @@ function mergeCategoryAsk() {
 }
 
 function mergeMoveAsk() {
-  var catId = $('mgMoveCat') ? $('mgMoveCat').value : '';
-  var pick = $('mgMoveGroupPick') ? $('mgMoveGroupPick').value : '';
+  var catId = mergeSel.moveCat || '';
+  var pick = mergeSel.moveGroup;
   var gname;
   if (pick === '__new__') {
     gname = normText($('mgMoveGroupNew') ? $('mgMoveGroupNew').value : '');
@@ -7642,14 +7795,15 @@ function mergeMoveAsk() {
   }
   var c = findLiveCategoryById(catId);
   if (!c) { toast('دسته را انتخاب کن', 'error'); return; }
+  if (pick === '__new__') mergeSel.moveGroup = '';
   var changed = moveCategoryToGroup(catId, gname);
   if (!changed) { toast('سرگروه این دسته همین است', 'ok'); return; }
   toast(gname ? ('دسته به سرگروه «' + gname + '» منتقل شد') : 'دسته از سرگروه خارج شد', 'ok');
 }
 
 function mergeGroupAsk() {
-  var fromG = normText($('mgGroupFrom') ? $('mgGroupFrom').value : '');
-  var toG = normText($('mgGroupTo') ? $('mgGroupTo').value : '');
+  var fromG = normText(mergeSel.groupFrom || '');
+  var toG = normText(mergeSel.groupTo || '');
   if (!fromG || !toG) { toast('سرگروه مبدأ و مقصد را انتخاب کن', 'error'); return; }
   if (fromG === toG) { toast('سرگروه مبدأ و مقصد نباید یکی باشند', 'error'); return; }
   var liveCats = liveCategories();
@@ -7671,11 +7825,8 @@ function mergeGroupAsk() {
 
 function settingsMergeHtml(uc) {
   uc = uc || usageCounts();
-  var cats = liveCategories().slice().sort(function (a, b) {
-    var ga = catGroupName(a), gb = catGroupName(b);
-    if (ga !== gb) { if (!ga) return 1; if (!gb) return -1; return ga.localeCompare(gb, 'fa'); }
-    return String(a.name).localeCompare(String(b.name), 'fa');
-  });
+  mergeSanitizeSel();
+  var cats = mergeCatsSorted();
   var groups = categoryGroupNames();
   var unCount = mergeUnassignedCount();
   var html = '';
@@ -7689,59 +7840,47 @@ function settingsMergeHtml(uc) {
   }
   html += '<div class="notice"><span class="em">' + svgIcon('lock') + '</span><div>این ابزارها فقط دسته‌ها و تراکنش‌های خودت را تغییر می‌دهند و بلافاصله با Supabase همگام می‌شوند. ادغام دسته، دستهٔ مبدأ را <b>حذف نرم</b> می‌کند (قابل برگشت با پشتیبان) و هیچ تراکنشی حذف نمی‌شود.</div></div>';
 
-  /* ۱) ادغام دو دسته‌بندی */
+  /* ۱) ادغام دو دسته‌بندی — v31: انتخابگر جستجوپذیر و گروه‌بندی‌شده به‌جای <select> بومی */
   html += '<div class="merge-op" data-merge-op="category">' +
     '<div class="merge-op-title">' + svgIcon('tag') + ' ۱) ادغام دو دسته‌بندی</div>';
   if (cats.length < 2) {
     html += '<div class="tiny muted">برای ادغام دو دسته، حداقل دو دستهٔ فعال لازم است.</div>';
   } else {
-    var optsFrom = cats.map(function (c) {
-      return '<option value="' + esc(c.id) + '">' + esc(mergeCatOptionLabel(c, uc)) + '</option>';
-    }).join('');
-    var optsTo = cats.map(function (c, i) {
-      return '<option value="' + esc(c.id) + '"' + (i === 1 ? ' selected' : '') + '>' + esc(mergeCatOptionLabel(c, uc)) + '</option>';
-    }).join('');
-    html += '<div class="field"><span>دستهٔ مبدأ (منتقل‌شونده)</span><select class="input" id="mgCatFrom">' + optsFrom + '</select></div>' +
-      '<div class="field"><span>دستهٔ مقصد</span><select class="input" id="mgCatTo">' + optsTo + '</select></div>' +
+    html += '<div class="field"><span>دستهٔ مبدأ (منتقل‌شونده)</span>' +
+      '<button class="picker-btn merge-pick-btn" type="button" id="mgCatFromBtn" data-act="merge-pick-cat" data-role="catFrom" aria-label="انتخاب دستهٔ مبدأ">' + mergeCatBtnHtml('catFrom') + '</button></div>' +
+      '<div class="field"><span>دستهٔ مقصد</span>' +
+      '<button class="picker-btn merge-pick-btn" type="button" id="mgCatToBtn" data-act="merge-pick-cat" data-role="catTo" aria-label="انتخاب دستهٔ مقصد">' + mergeCatBtnHtml('catTo') + '</button></div>' +
       '<div class="merge-help">همهٔ تراکنش‌های دستهٔ مبدأ به دستهٔ مقصد منتقل می‌شوند؛ دستهٔ مبدأ بایگانی/حذف نرم می‌شود (قابل برگشت) و تراکنشی حذف نمی‌شود.</div>' +
       '<button class="btn danger sm" type="button" data-act="merge-cat-run">' + svgIcon('swap') + ' ادغام دسته‌ها</button>';
   }
   html += '</div>';
 
-  /* ۲) جابه‌جایی دسته به سرگروه دیگر */
+  /* ۲) جابه‌جایی دسته به سرگروه دیگر — v31: انتخابگر دسته و انتخابگر جستجوپذیر سرگروه */
   html += '<div class="merge-op" data-merge-op="move">' +
     '<div class="merge-op-title">' + svgIcon('swap') + ' ۲) جابه‌جایی دسته به سرگروه دیگر</div>';
   if (!cats.length) {
     html += '<div class="tiny muted">هنوز دسته‌ای برای جابه‌جایی نداری.</div>';
   } else {
-    var moveCatOpts = cats.map(function (c) {
-      return '<option value="' + esc(c.id) + '">' + esc(c.name + (catGroupName(c) ? ' · فعلی: ' + catGroupName(c) : ' · بدون سرگروه')) + '</option>';
-    }).join('');
-    var groupSelOpts = '<option value="">— بدون سرگروه —</option>' + groups.map(function (g) {
-      return '<option value="' + esc(g) + '">' + esc(g) + '</option>';
-    }).join('') + '<option value="__new__">＋ سرگروه تازه…</option>';
-    html += '<div class="field"><span>دسته</span><select class="input" id="mgMoveCat">' + moveCatOpts + '</select></div>' +
-      '<div class="field"><span>سرگروه مقصد</span><select class="input" id="mgMoveGroupPick">' + groupSelOpts + '</select></div>' +
-      '<div class="field"><span>یا نام سرگروه تازه (اگر «＋ سرگروه تازه…» را انتخاب کردی)</span><input class="input" id="mgMoveGroupNew" placeholder="مثلاً سرگروه جدید" autocomplete="off"></div>' +
+    html += '<div class="field"><span>دسته</span>' +
+      '<button class="picker-btn merge-pick-btn" type="button" id="mgMoveCatBtn" data-act="merge-pick-cat" data-role="moveCat" aria-label="انتخاب دسته برای جابه‌جایی">' + mergeCatBtnHtml('moveCat') + '</button></div>' +
+      '<div class="field"><span>سرگروه مقصد</span>' +
+      '<button class="picker-btn merge-pick-btn" type="button" id="mgMoveGroupBtn" data-act="merge-pick-group" data-role="moveGroup" aria-label="انتخاب سرگروه مقصد">' + mergeGroupBtnHtml('moveGroup') + '</button></div>' +
+      '<div class="field' + (mergeSel.moveGroup === '__new__' ? '' : ' hidden') + '" id="mgMoveGroupNewWrap"><span>نام سرگروه تازه</span><input class="input" id="mgMoveGroupNew" placeholder="مثلاً سرگروه جدید" autocomplete="off"></div>' +
       '<div class="merge-help">با انتخاب «— بدون سرگروه —» دسته از سرگروه فعلی خارج می‌شود.</div>' +
       '<button class="btn soft sm" type="button" data-act="merge-move-run">' + svgIcon('swap') + ' انتقال دسته به سرگروه</button>';
   }
   html += '</div>';
 
-  /* ۳) ادغام دو سرگروه */
+  /* ۳) ادغام دو سرگروه — v31: انتخابگرهای جستجوپذیر سرگروه با تعداد دسته‌ها */
   html += '<div class="merge-op" data-merge-op="group">' +
     '<div class="merge-op-title">' + svgIcon('tag') + ' ۳) ادغام دو سرگروه</div>';
   if (groups.length < 2) {
     html += '<div class="tiny muted">برای ادغام دو سرگروه، حداقل دو سرگروه فعال لازم است.</div>';
   } else {
-    var gFromOpts = groups.map(function (g) {
-      return '<option value="' + esc(g) + '">' + esc(mergeGroupOptionLabel(g)) + '</option>';
-    }).join('');
-    var gToOpts = groups.map(function (g, i) {
-      return '<option value="' + esc(g) + '"' + (i === 1 ? ' selected' : '') + '>' + esc(mergeGroupOptionLabel(g)) + '</option>';
-    }).join('');
-    html += '<div class="field"><span>سرگروه مبدأ</span><select class="input" id="mgGroupFrom">' + gFromOpts + '</select></div>' +
-      '<div class="field"><span>سرگروه مقصد</span><select class="input" id="mgGroupTo">' + gToOpts + '</select></div>' +
+    html += '<div class="field"><span>سرگروه مبدأ</span>' +
+      '<button class="picker-btn merge-pick-btn" type="button" id="mgGroupFromBtn" data-act="merge-pick-group" data-role="groupFrom" aria-label="انتخاب سرگروه مبدأ">' + mergeGroupBtnHtml('groupFrom') + '</button></div>' +
+      '<div class="field"><span>سرگروه مقصد</span>' +
+      '<button class="picker-btn merge-pick-btn" type="button" id="mgGroupToBtn" data-act="merge-pick-group" data-role="groupTo" aria-label="انتخاب سرگروه مقصد">' + mergeGroupBtnHtml('groupTo') + '</button></div>' +
       '<div class="merge-help">همهٔ دسته‌های سرگروه مبدأ زیر سرگروه مقصد قرار می‌گیرند؛ تراکنش‌ها و دسته‌ها حذف نمی‌شوند.</div>' +
       '<button class="btn soft sm" type="button" data-act="merge-group-run">' + svgIcon('swap') + ' ادغام سرگروه‌ها</button>';
   }
@@ -9554,7 +9693,9 @@ function handleAction(act, el) {
     case 'party-edit': openForm('party', { id: id }); break;
     case 'party-del': deletePartyById(id); break;
 
-    /* v30 — ادغام و جابه‌جایی دسته‌بندی‌ها */
+    /* v30/v31 — ادغام و جابه‌جایی دسته‌بندی‌ها */
+    case 'merge-pick-cat': mergeOpenCatPicker(el.getAttribute('data-role') || 'catFrom'); break;
+    case 'merge-pick-group': mergeOpenGroupPicker(el.getAttribute('data-role') || 'groupFrom'); break;
     case 'merge-cat-run': mergeCategoryAsk(); break;
     case 'merge-move-run': mergeMoveAsk(); break;
     case 'merge-group-run': mergeGroupAsk(); break;
@@ -9857,7 +9998,12 @@ var PA = {
     jumpUnassigned: mergeJumpUnassigned, unassignedCount: mergeUnassignedCount,
     confirmText: mergeCatConfirmText, html: settingsMergeHtml,
     filters: function () { return txFilters; }, mode: function () { return txMode; },
-    flags: function () { return { open: !!txFiltersOpen, limit: txLimit }; }
+    flags: function () { return { open: !!txFiltersOpen, limit: txLimit }; },
+    /* v31 — انتخابگرهای جستجوپذیر/گروه‌بندی‌شدهٔ ابزار ادغام و جابه‌جایی */
+    sel: function () { return mergeSel; }, resetSel: mergeResetSel, sanitizeSel: mergeSanitizeSel,
+    pickCat: mergeOpenCatPicker, pickGroup: mergeOpenGroupPicker,
+    catBtnHtml: mergeCatBtnHtml, groupBtnHtml: mergeGroupBtnHtml,
+    txCount: mergeCatTxCount, groupCatCount: mergeGroupCatCount
   },
   _pickerUI: {
     state: function () { return _picker; }, render: renderPickerList, toggleGroup: pickerToggleGroup,
