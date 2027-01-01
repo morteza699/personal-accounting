@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-pa-theme="classic">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -113,6 +113,289 @@
       --shadow-xs: 0 1px 5px rgba(0, 0, 0, .32);
       color-scheme: dark;
     }
+
+    /* =====================================================================
+       v33 — چهار پوستهٔ انتخابی (classic پیش‌فرض + emerald / aurora / paper)
+       هر پوسته در هر دو حالت روشن و تاریک = ۸ ظاهر؛ فقط متغیرهای CSS، کاملاً آفلاین.
+       کلاسیک دست‌نخورده است و فقط وقتی data-pa-theme عوض شود این بلوک‌ها فعال می‌شوند.
+       ===================================================================== */
+    [data-pa-theme="emerald"] {
+      --bg: #F2F8F5;
+      --bg-glass: rgba(242, 248, 245, .82);
+      --card: #FFFFFF;
+      --card-glass: rgba(255, 255, 255, .88);
+      --card-2: #F4FAF7;
+      --fill: #E7F3EE;
+      --fill-2: #D8EAE2;
+      --border: #D5E8E0;
+      --border-2: #B7D8CC;
+      --hairline: rgba(11, 61, 46, .10);
+      --text: #0D2B22;
+      --muted: #4E6E63;
+      --faint: #86A69B;
+      --primary: #059669;
+      --primary-2: #10B981;
+      --primary-deep: #047857;
+      --primary-tint: #D7F3E7;
+      --primary-tint-2: #BCEAD8;
+      --on-primary: #FFFFFF;
+      --income: #059669;
+      --income-tint: #D3F4E6;
+      --expense: #DC2626;
+      --expense-tint: #FEE4E2;
+      --transfer: #0D9488;
+      --transfer-tint: #D5F2EF;
+      --amber: #D97706;
+      --amber-tint: #FDF0D2;
+      --amber-ink: #92400E;
+      --danger: #DC2626;
+      --danger-tint: #FEE2E2;
+      --shadow: 0 16px 44px rgba(4, 47, 36, .12);
+      --shadow-sm: 0 4px 16px rgba(4, 47, 36, .07);
+      --shadow-xs: 0 1px 4px rgba(4, 47, 36, .05);
+    }
+    [data-theme="dark"][data-pa-theme="emerald"] {
+      --bg: #0B1412;
+      --bg-glass: rgba(11, 20, 18, .82);
+      --card: #13221E;
+      --card-glass: rgba(11, 20, 18, .82);
+      --card-2: #172A25;
+      --fill: #172A25;
+      --fill-2: #1F3832;
+      --border: #1F3A33;
+      --border-2: #2C5148;
+      --hairline: rgba(244, 241, 232, .12);
+      --text: #F4F1E8;
+      --muted: #A6BDB4;
+      --faint: #6F8C82;
+      --primary: #10B981;
+      --primary-2: #34D399;
+      --primary-deep: #059669;
+      --primary-tint: #0F2E26;
+      --primary-tint-2: #154236;
+      --on-primary: #04251C;
+      --income: #34D399;
+      --income-tint: #103026;
+      --expense: #FB7185;
+      --expense-tint: #3B1621;
+      --transfer: #2DD4BF;
+      --transfer-tint: #0F2F2C;
+      --amber: #F59E0B;
+      --amber-tint: #382A0D;
+      --amber-ink: #FCD34D;
+      --danger: #F87171;
+      --danger-tint: #3D1717;
+      --shadow: 0 18px 44px rgba(0, 0, 0, .5);
+      --shadow-sm: 0 4px 18px rgba(0, 0, 0, .38);
+      --shadow-xs: 0 1px 5px rgba(0, 0, 0, .32);
+    }
+    [data-pa-theme="aurora"] {
+      --bg: #EEF1FA;
+      --bg-glass: rgba(238, 241, 250, .72);
+      --card: rgba(255, 255, 255, .74);
+      --card-glass: rgba(255, 255, 255, .62);
+      --card-2: rgba(244, 246, 253, .78);
+      --fill: #E5E9F7;
+      --fill-2: #D8DFF3;
+      --border: rgba(99, 102, 241, .18);
+      --border-2: rgba(99, 102, 241, .30);
+      --hairline: rgba(67, 56, 202, .10);
+      --text: #1B2140;
+      --muted: #5A6484;
+      --faint: #8B94B3;
+      --primary: #6366F1;
+      --primary-2: #818CF8;
+      --primary-deep: #4F46E5;
+      --primary-tint: #E4E6FF;
+      --primary-tint-2: #D2D5FF;
+      --on-primary: #FFFFFF;
+      --income: #0D9488;
+      --income-tint: #D2F5F1;
+      --expense: #E11D48;
+      --expense-tint: #FFE4EC;
+      --transfer: #06B6D4;
+      --transfer-tint: #D4F3FA;
+      --amber: #D97706;
+      --amber-tint: #FDF0D2;
+      --amber-ink: #92400E;
+      --danger: #E11D48;
+      --danger-tint: #FFE4EC;
+      --shadow: 0 16px 44px rgba(55, 48, 163, .12);
+      --shadow-sm: 0 4px 16px rgba(55, 48, 163, .08);
+      --shadow-xs: 0 1px 4px rgba(55, 48, 163, .06);
+    }
+    [data-theme="dark"][data-pa-theme="aurora"] {
+      --bg: #090D1A;
+      --bg-glass: rgba(9, 13, 26, .78);
+      --card: rgba(19, 25, 46, .72);
+      --card-glass: rgba(12, 17, 34, .70);
+      --card-2: rgba(24, 31, 58, .78);
+      --fill: #171E36;
+      --fill-2: #202A4A;
+      --border: rgba(129, 140, 248, .22);
+      --border-2: rgba(129, 140, 248, .36);
+      --hairline: rgba(148, 163, 184, .15);
+      --text: #EDF0FF;
+      --muted: #A4B0D4;
+      --faint: #6C79A3;
+      --primary: #818CF8;
+      --primary-2: #A5B4FC;
+      --primary-deep: #6366F1;
+      --primary-tint: #1B2450;
+      --primary-tint-2: #252F66;
+      --on-primary: #0B1026;
+      --income: #2DD4BF;
+      --income-tint: #0D2C2C;
+      --expense: #FB7185;
+      --expense-tint: #3A1524;
+      --transfer: #22D3EE;
+      --transfer-tint: #0C2A38;
+      --amber: #F59E0B;
+      --amber-tint: #382A0D;
+      --amber-ink: #FCD34D;
+      --danger: #FB7185;
+      --danger-tint: #3D1717;
+      --shadow: 0 18px 44px rgba(0, 0, 0, .55);
+      --shadow-sm: 0 4px 18px rgba(0, 0, 0, .42);
+      --shadow-xs: 0 1px 5px rgba(0, 0, 0, .34);
+    }
+    [data-pa-theme="paper"] {
+      --bg: #F7F3EC;
+      --bg-glass: rgba(247, 243, 236, .86);
+      --card: #FFFDFA;
+      --card-glass: rgba(255, 253, 250, .86);
+      --card-2: #FAF5EC;
+      --fill: #F1E9DC;
+      --fill-2: #E8DCC9;
+      --border: #E6DCCB;
+      --border-2: #D6C7B0;
+      --hairline: rgba(68, 42, 20, .12);
+      --text: #2B1B10;
+      --muted: #6B5544;
+      --faint: #9C8875;
+      --primary: #B45309;
+      --primary-2: #C26D3D;
+      --primary-deep: #92400E;
+      --primary-tint: #F8E7D2;
+      --primary-tint-2: #F1D6B4;
+      --on-primary: #FFFFFF;
+      --income: #4D7C0F;
+      --income-tint: #E5F2D5;
+      --expense: #B42318;
+      --expense-tint: #FBE4DC;
+      --transfer: #0E7490;
+      --transfer-tint: #D8EEF2;
+      --amber: #B45309;
+      --amber-tint: #F7E3C3;
+      --amber-ink: #7A3E08;
+      --danger: #B42318;
+      --danger-tint: #FBE4DC;
+      --shadow: 0 16px 44px rgba(68, 42, 20, .12);
+      --shadow-sm: 0 4px 16px rgba(68, 42, 20, .08);
+      --shadow-xs: 0 1px 4px rgba(68, 42, 20, .06);
+    }
+    [data-theme="dark"][data-pa-theme="paper"] {
+      --bg: #171412;
+      --bg-glass: rgba(23, 20, 18, .86);
+      --card: #211D1A;
+      --card-glass: rgba(23, 20, 18, .82);
+      --card-2: #28231F;
+      --fill: #2A2420;
+      --fill-2: #352D27;
+      --border: #332B25;
+      --border-2: #483D34;
+      --hairline: rgba(214, 190, 168, .14);
+      --text: #F5EBDD;
+      --muted: #C2AE9A;
+      --faint: #8E7A67;
+      --primary: #D99259;
+      --primary-2: #E8A974;
+      --primary-deep: #C26D3D;
+      --primary-tint: #38261A;
+      --primary-tint-2: #4A3222;
+      --on-primary: #1B120B;
+      --income: #86C06A;
+      --income-tint: #1E2C17;
+      --expense: #F08A6E;
+      --expense-tint: #3A1D16;
+      --transfer: #5FC2D4;
+      --transfer-tint: #12303A;
+      --amber: #E0A458;
+      --amber-tint: #382A12;
+      --amber-ink: #F5CE8A;
+      --danger: #F08A6E;
+      --danger-tint: #3D1A13;
+      --shadow: 0 18px 44px rgba(0, 0, 0, .55);
+      --shadow-sm: 0 4px 18px rgba(0, 0, 0, .42);
+      --shadow-xs: 0 1px 5px rgba(0, 0, 0, .34);
+    }
+    /* پس‌زمینه و شیشه‌ای‌شدن مخصوص پوسته‌ها (کلاسیک دست‌نخورده) */
+    [data-pa-theme="aurora"] body {
+      background:
+        radial-gradient(940px 520px at 90% -8%, rgba(139, 92, 246, .16) 0%, transparent 60%),
+        radial-gradient(860px 480px at 2% 8%, rgba(6, 182, 212, .15) 0%, transparent 58%),
+        var(--bg);
+    }
+    [data-theme="dark"][data-pa-theme="aurora"] body {
+      background:
+        radial-gradient(1000px 560px at 86% -10%, rgba(139, 92, 246, .24) 0%, transparent 62%),
+        radial-gradient(920px 520px at 0% 6%, rgba(6, 182, 212, .20) 0%, transparent 60%),
+        var(--bg);
+    }
+    [data-pa-theme="aurora"] .card,
+    [data-pa-theme="aurora"] .cal-card {
+      -webkit-backdrop-filter: blur(16px) saturate(1.3);
+      backdrop-filter: blur(16px) saturate(1.3);
+    }
+    [data-theme="dark"][data-pa-theme="emerald"] .btn.primary,
+    [data-theme="dark"][data-pa-theme="emerald"] .side-cta { color: #04251C; }
+    [data-theme="dark"][data-pa-theme="aurora"] .btn.primary,
+    [data-theme="dark"][data-pa-theme="aurora"] .side-cta { color: #0B1026; }
+    [data-theme="dark"][data-pa-theme="paper"] .btn.primary,
+    [data-theme="dark"][data-pa-theme="paper"] .side-cta { color: #1B120B; }
+    [data-pa-theme="emerald"] .cal-day.selected,
+    [data-pa-theme="aurora"] .cal-day.selected,
+    [data-pa-theme="paper"] .cal-day.selected { background: var(--primary); box-shadow: 0 6px 14px color-mix(in srgb, var(--primary) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, .22); }
+    [data-pa-theme="emerald"] .fab,
+    [data-pa-theme="aurora"] .fab,
+    [data-pa-theme="paper"] .fab { background: linear-gradient(140deg, var(--primary-2), var(--primary) 72%); box-shadow: 0 14px 28px color-mix(in srgb, var(--primary) 45%, transparent), 0 2px 6px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .25); }
+
+    /* v33 — انتخابگر پوسته (مودال/پاپ‌اور تمیز با دایره‌های رنگ) */
+    .theme-list { display: grid; gap: 8px; }
+    .theme-opt {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; text-align: start;
+      border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--text);
+      transition: background .15s, border-color .15s, transform .12s;
+    }
+    .theme-opt:active { transform: scale(.98); }
+    .theme-opt.active { border-color: var(--primary); background: var(--primary-tint); }
+    .theme-swatches { display: inline-flex; flex: none; }
+    .theme-sw { width: 20px; height: 20px; border-radius: 50%; display: inline-block; border: 1.5px solid rgba(255, 255, 255, .9); box-shadow: 0 1px 4px rgba(0, 0, 0, .22); margin-inline-start: -7px; }
+    .theme-sw:first-child { margin-inline-start: 0; }
+    .theme-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+    .theme-name { font-size: 13.5px; font-weight: 700; }
+    .theme-check { color: var(--primary); display: inline-flex; }
+    .theme-check svg { width: 18px; height: 18px; }
+    .theme-inline { display: grid; gap: 7px; margin: 10px 0 4px; }
+    .theme-inline-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .theme-inline-grid .theme-opt { padding: 7px 9px; gap: 7px; border-radius: 12px; }
+    .theme-inline-grid .theme-sw { width: 15px; height: 15px; margin-inline-start: -6px; }
+    .theme-inline-grid .theme-name { font-size: 12px; }
+    .theme-inline-grid .theme-sub { display: none; }
+
+    /* v33 — نوار چیپ‌های فیلتر فعال بالای فهرست تراکنش‌ها */
+    .active-filters { margin: 0 0 8px; }
+    .active-filters-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-radius: 13px; background: var(--primary-tint); border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent); }
+    .filter-active-label { font-size: 11.5px; font-weight: 800; color: var(--primary); }
+    .filter-pill {
+      display: inline-flex; align-items: center; gap: 5px; border: none; border-radius: 99px;
+      padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      background: var(--card); color: var(--text); box-shadow: var(--shadow-xs);
+    }
+    .filter-pill .pill-x { color: var(--danger); font-weight: 800; font-size: 11px; }
+    .filter-clear-all { border: none; background: transparent; color: var(--primary); font-size: 11.5px; font-weight: 800; padding: 4px 6px; }
+    .unassigned-archive-btn { font-size: 11px; padding: 5px 9px; white-space: nowrap; flex: none; }
+    .archive-info { display: grid; gap: 6px; margin-bottom: 10px; padding: 10px 12px; border-radius: 14px; background: var(--fill); }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html {
@@ -1528,11 +1811,13 @@
       .rep-sec { min-width: 0; }
       .rep-sec.wide { grid-column: 1 / -1; }
 
-      /* --- تنظیمات: دو ستونه (نه یک خط پهن ۱۲۰۰ پیکسلی) --- */
-      .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; align-items: start; }
-      .settings-grid > .card { margin-top: 0; }
+      /* --- تنظیمات: دو ستونهٔ ماسونری (CSS multi-column) تا کارت‌های جمع‌شده حفرهٔ خالی نسازند --- */
+      .settings-grid { display: block; column-count: 2; column-gap: 14px; }
+      .settings-grid > .card { display: block; width: 100%; margin: 0 0 14px; break-inside: avoid; -webkit-column-break-inside: avoid; page-break-inside: avoid; }
+      .settings-grid > .card + .card { margin-top: 0; }
       .settings-grid > .dup-entry { grid-column: 1 / -1; margin-top: 0; }
-      .settings-grid > .unassigned-reset-row { grid-column: 1 / -1; }
+      .settings-grid > .unassigned-reset-row { grid-column: 1 / -1; margin-bottom: 10px; }
+      .settings-grid > .dup-entry, .settings-grid > .unassigned-reset-row { column-span: all; width: 100%; }
       #dupOverlay .sheet { max-width: 640px; }
 
       /* --- مودال‌ها: وسط صفحه به‌جای شیت پایینی تمام‌عرض --- */
@@ -1618,6 +1903,7 @@
     <div class="side-only side-foot">
       <button id="sideSync" class="side-sync" type="button" data-act="sb-sync" aria-label="همگام‌سازی ابری" title="همگام‌سازی ابری"></button>
       <div class="side-tools">
+        <button id="sidePaletteBtn" class="side-tool" type="button" data-act="theme-open" data-ico="palette" aria-label="انتخاب پوسته" title="انتخاب پوسته"></button>
         <button id="sideThemeBtn" class="side-tool" type="button" data-ico="theme" aria-label="تغییر تم" title="تغییر تم"></button>
         <button id="sidePrivacyBtn" class="side-tool" type="button" data-act="toggle-privacy" data-ico="eye" aria-label="مخفی یا نمایش موجودی" aria-pressed="false" title="مخفی یا نمایش موجودی"></button>
         <button id="sideLockBtn" class="side-tool hidden" type="button" data-ico="lock" aria-label="قفل برنامه" title="قفل برنامه"></button>
@@ -1730,6 +2016,28 @@
       <button class="icon-btn sm plain" type="button" data-close="catGroupRenameOverlay" aria-label="بستن">✕</button>
     </div>
     <div class="sheet-body" id="catGroupRenameBody"></div>
+  </div>
+</div>
+
+<!-- ==================== آرشیو تراکنش‌های بدون حساب (v33) ==================== -->
+<div class="overlay center" id="archiveUnassignedOverlay" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="archiveUnassignedTitle">
+    <div class="sheet-head">
+      <h3 id="archiveUnassignedTitle">📦 آرشیو تراکنش‌های بدون حساب</h3>
+      <button class="icon-btn sm plain" type="button" data-close="archiveUnassignedOverlay" aria-label="بستن">✕</button>
+    </div>
+    <div class="sheet-body" id="archiveUnassignedBody"></div>
+  </div>
+</div>
+
+<!-- ==================== انتخاب پوستهٔ برنامه (v33) ==================== -->
+<div class="overlay center" id="themeOverlay" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="themePickerTitle">
+    <div class="sheet-head">
+      <h3 id="themePickerTitle">🎨 انتخاب پوسته</h3>
+      <button class="icon-btn sm plain" type="button" data-close="themeOverlay" aria-label="بستن">✕</button>
+    </div>
+    <div class="sheet-body" id="themePickerBody"></div>
   </div>
 </div>
 
@@ -2135,6 +2443,7 @@ var ICON_PATHS = {
   sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M1.5 12H4M20 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
   theme: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/>',
+  palette: '<path d="M12 2.5a9.5 9.5 0 1 0 0 19c1.2 0 2.1-.9 2.1-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.2 0-1.1.9-2 2-2h2a4.5 4.5 0 0 0 4.5-4.5c0-4.8-4.3-8-9.6-8z"/><circle cx="7.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10.5" r="1.1" fill="currentColor" stroke="none"/>',
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   search: '<circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.35-4.35"/>',
   sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
@@ -3220,6 +3529,7 @@ function closeOverlay(id) {
   el.setAttribute('aria-hidden', 'true');
   if (id === 'pickerOverlay' && typeof _picker !== 'undefined') _picker = null;
   if (id === 'catGroupRenameOverlay' && typeof _catGroupRename !== 'undefined') _catGroupRename = null;
+  if (id === 'archiveUnassignedOverlay' && typeof _archiveUnassigned !== 'undefined') _archiveUnassigned = null;
   if (!qs('.overlay.open')) document.body.style.overflow = '';
 }
 function closeAllOverlays() {
@@ -3262,6 +3572,82 @@ function closeConfirm(result) {
 }
 
 /* ------------------------------------------------------------------ تم */
+/* v33 — چهار پوستهٔ انتخابی (روشن/تاریک هر کدام جدا)؛ انتخاب در localStorage با کلید pa_theme ذخیره می‌شود */
+var PA_THEME_KEY = 'pa_theme';
+var PA_THEMES = [
+  { key: 'classic', label: 'آبی کلاسیک', sub: 'پیش‌فرض', swatches: ['#2f6fed', '#ffffff', '#0b0f17'] },
+  { key: 'emerald', label: 'زمردی لوکس', sub: 'Emerald Fintech', swatches: ['#059669', '#d7f3e7', '#0b1412'] },
+  { key: 'aurora', label: 'شیشه‌ای', sub: 'Aurora Glass', swatches: ['#6366f1', '#06b6d4', '#090d1a'] },
+  { key: 'paper', label: 'کاغذ گرم', sub: 'Warm Paper', swatches: ['#b45309', '#c26d3d', '#171412'] }
+];
+var PA_THEME_META = {
+  classic: { light: '#f4f7fb', dark: '#0b0f17' },
+  emerald: { light: '#F2F8F5', dark: '#0B1412' },
+  aurora: { light: '#EEF1FA', dark: '#090D1A' },
+  paper: { light: '#F7F3EC', dark: '#171412' }
+};
+function normalizeColorTheme(v) {
+  var s = String(v == null ? '' : v).trim().toLowerCase();
+  for (var i = 0; i < PA_THEMES.length; i++) if (PA_THEMES[i].key === s) return s;
+  return 'classic';
+}
+function currentColorTheme() {
+  try {
+    if (typeof localStorage !== 'undefined') return normalizeColorTheme(localStorage.getItem(PA_THEME_KEY));
+  } catch (e) {}
+  return 'classic';
+}
+function colorThemeLabel(key) {
+  key = normalizeColorTheme(key || currentColorTheme());
+  for (var i = 0; i < PA_THEMES.length; i++) if (PA_THEMES[i].key === key) return PA_THEMES[i].label;
+  return PA_THEMES[0].label;
+}
+function applyColorTheme(theme) {
+  var t = normalizeColorTheme(theme == null ? currentColorTheme() : theme);
+  try { document.documentElement.setAttribute('data-pa-theme', t); } catch (e) {}
+  return t;
+}
+function modeLabel(m) { return m === 'light' ? 'روشن' : (m === 'dark' ? 'تاریک' : 'خودکار'); }
+function themeOptionsHtml(inline) {
+  var cur = currentColorTheme();
+  return PA_THEMES.map(function (t) {
+    var sw = t.swatches.map(function (c) { return '<i class="theme-sw" style="background:' + c + '"></i>'; }).join('');
+    return '<button class="theme-opt' + (cur === t.key ? ' active' : '') + '" type="button" data-act="theme-pick" data-theme-key="' + t.key + '" aria-pressed="' + (cur === t.key ? 'true' : 'false') + '">' +
+      '<span class="theme-swatches" aria-hidden="true">' + sw + '</span>' +
+      '<span class="theme-meta"><span class="theme-name">' + esc(t.label) + '</span><span class="theme-sub tiny muted">' + esc(t.sub) + '</span></span>' +
+      (cur === t.key ? '<span class="theme-check">' + svgIcon('check') + '</span>' : '') +
+    '</button>';
+  }).join('');
+}
+function themePickerBodyHtml() {
+  var mode = state.settings.theme || 'auto';
+  return '<div class="tiny muted" style="margin-bottom:8px">پوستهٔ فعلی: <b>' + esc(colorThemeLabel()) + '</b> · حالت نمایش: <b>' + esc(modeLabel(mode) === 'خودکار' ? ('خودکار (' + (resolvedTheme() === 'dark' ? 'تاریک' : 'روشن') + ')') : modeLabel(mode)) + '</b></div>' +
+    '<div class="theme-list" id="themeList">' + themeOptionsHtml(false) + '</div>' +
+    '<div class="tiny muted mt-8">هر پوسته در دو حالت روشن و تاریک کار می‌کند. انتخاب فقط ظاهر را عوض می‌کند؛ داده‌هایت دست‌نخورده می‌مانند و روی همین دستگاه ذخیره می‌شود.</div>';
+}
+function refreshThemeRows() {
+  var body = $('themePickerBody'); if (body) body.innerHTML = themePickerBodyHtml();
+  var row = $('aboutThemeRow'); if (row) row.innerHTML = '<div class="theme-inline-grid">' + themeOptionsHtml(true) + '</div>';
+}
+function openThemePicker() {
+  var body = $('themePickerBody'); if (body) body.innerHTML = themePickerBodyHtml();
+  openOverlay('themeOverlay');
+}
+function setColorTheme(key) {
+  var t = normalizeColorTheme(key);
+  try { if (typeof localStorage !== 'undefined') localStorage.setItem(PA_THEME_KEY, t); } catch (e) {}
+  applyColorTheme(t);
+  applyTheme();
+  refreshThemeRows();
+  return t;
+}
+function pickTheme(key) {
+  var t = setColorTheme(key);
+  closeOverlay('themeOverlay');
+  if (typeof toast === 'function') toast('پوسته: ' + colorThemeLabel(t), 'ok');
+  return t;
+}
+
 var _mediaDark = null;
 function resolvedTheme() {
   var t = state.settings.theme || 'auto';
@@ -3271,8 +3657,10 @@ function resolvedTheme() {
 function applyTheme() {
   var r = resolvedTheme();
   document.documentElement.setAttribute('data-theme', r);
+  var ct = applyColorTheme();
+  var meta = PA_THEME_META[ct] || PA_THEME_META.classic;
   var mt = $('metaTheme');
-  if (mt) mt.setAttribute('content', r === 'dark' ? '#0b0f17' : '#f4f7fb');
+  if (mt) mt.setAttribute('content', r === 'dark' ? meta.dark : meta.light);
   var t = state.settings.theme || 'auto';
   var ico = svgIcon(t === 'light' ? 'sun' : (t === 'dark' ? 'moon' : 'theme'));
   var tb = $('themeBtn');
@@ -3351,6 +3739,14 @@ function updateLockButton() {
 var curTab = 'home';
 var _tabScroll = {};
 function switchTab(tab, opts) {
+  /* v33 — لمس مستقیم تب «تراکنش‌ها» (بدون force) فیلتر گیرکرده را پاک می‌کند تا کاربر ناخواسته در «بدون حساب» حبس نشود؛
+     پرش‌های عمدی مثل «مشاهدهٔ تراکنش‌های بدون حساب» یا کارت حساب در خانه با force انجام می‌شوند و فیلتر خود را نگه می‌دارند. */
+  if (tab === 'tx' && !(opts && opts.force)) {
+    if (curTab !== 'tx' || activeFilterCount() > 0) {
+      txFilters = { search: '', type: '', accountId: '', categoryId: '', partyId: '', from: '', to: '' };
+      txLimit = 60; txFiltersOpen = false;
+    }
+  }
   if (tab === curTab && !(opts && opts.force)) {
     renderTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3446,7 +3842,7 @@ function renderHome() {
   var unassignedCount = 0;
   for (i = 0; i < state.transactions.length; i++) {
     var t = state.transactions[i];
-    if (t && !t.deleted && t.type === 'unassigned') unassignedCount++;
+    if (t && !t.deleted && t.type === 'unassigned' && !t.accountId) unassignedCount++;
   }
 
   if (txCount === 0 && live(state.accounts).length === 0) {
@@ -3535,6 +3931,7 @@ function renderHome() {
         '<div class="row unassigned-banner-row"><span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:11px;background:rgba(255,255,255,.35);flex:none">' + svgIcon('alert') + '</span>' +
         '<div class="grow small"><b>' + faDigits(String(unassignedNew)) + ' تراکنش بدون حساب</b><br>در موجودی حساب‌ها حساب نشده‌اند (مثلاً فروش نسیه/طلب).</div>' +
         '<button class="btn sm amber" type="button" data-act="show-unassigned">مشاهده</button>' +
+        '<button class="btn sm soft unassigned-archive-btn" type="button" data-act="archive-unassigned-open">📦 آرشیو با نام دلخواه</button>' +
         '<button class="btn sm ghost unassigned-dismiss-btn" type="button" data-act="dismiss-unassigned" title="این موارد قبلاً بررسی شده‌اند؛ در فهرست‌ها و گزارش‌ها باقی می‌مانند">نادیده گرفتن قبلی‌ها</button></div>' +
       '</div>' : '') +
     '</div>' +
@@ -4296,7 +4693,7 @@ function txIndex() {
     var cn = catName(tx.categoryId);
     if (!cn && tx.type === 'transfer') cn = 'انتقال بین حساب‌ها';
     var pn = partyName(tx.partyId);
-    var fn = (tx.type === 'expense' || tx.type === 'transfer') ? accName(tx.accountId) : '';
+    var fn = (tx.type === 'expense' || tx.type === 'transfer' || (tx.type === 'unassigned' && tx.accountId)) ? accName(tx.accountId) : '';
     var tn = (tx.type === 'income' || tx.type === 'transfer') ? accName(tx.toAccountId) : '';
     arr.push({
       tx: tx, ord: i, cat: cn, party: pn, from: fn, to: tn,
@@ -4526,7 +4923,7 @@ function txRowHtml(it) {
   if (type === 'transfer') title = 'انتقال: ' + esc(it.from || '؟') + ' ← ' + esc(it.to || '؟');
   else title = esc(it.cat || 'بدون دسته');
   var parts = [];
-  if (type === 'unassigned') parts.push('بدون حساب — لمس کن تا تعیین کنی');
+  if (type === 'unassigned') parts.push(tx.accountId ? ('آرشیوی' + (it.from ? (' · ' + it.from) : '') + ' — برای تعیین حساب لمس کن') : 'بدون حساب — لمس کن تا تعیین کنی');
   if (type !== 'transfer') {
     if (it.party) parts.push(it.party);
     var accTxt = it.from || it.to;
@@ -4588,6 +4985,33 @@ function renderTxList() {
   var listEl = $('txList'); if (!listEl) return;
   listEl.innerHTML = txListHtml();
   var sumEl = $('txSummary'); if (sumEl) sumEl.innerHTML = txMode === 'calendar' ? calSummaryHtml() : txSummaryHtml();
+  renderTxActiveFilters();
+}
+
+/* v33 — نوار چیپ‌های فیلتر فعال بالای فهرست تراکنش‌ها (هر چیپ قابل حذف؛ «پاک کردن همه») */
+function txTypeFilterLabel(v) {
+  return v === 'expense' ? 'هزینه' : (v === 'income' ? 'درآمد' : (v === 'transfer' ? 'انتقال' : (v === 'unassigned' ? 'بدون حساب' : String(v || ''))));
+}
+function txActiveFiltersHtml() {
+  var f = txFilters, pills = [];
+  function pill(key, label) {
+    pills.push('<button class="filter-pill" type="button" data-act="tx-clear-filter" data-key="' + key + '" aria-label="حذف فیلتر ' + esc(label) + '">' + esc(label) + ' <span class="pill-x" aria-hidden="true">✕</span></button>');
+  }
+  if (f.type) pill('type', txTypeFilterLabel(f.type));
+  if (f.accountId) pill('accountId', accName(f.accountId) || 'حساب');
+  if (f.categoryId) pill('categoryId', f.categoryId === '__none__' ? 'بدون دسته' : (catName(f.categoryId) || 'دسته'));
+  if (f.partyId) pill('partyId', partyName(f.partyId) || 'طرف‌حساب');
+  if (f.from) pill('from', 'از ' + faDigits(Jalali.fmtSlash(f.from)));
+  if (f.to) pill('to', 'تا ' + faDigits(Jalali.fmtSlash(f.to)));
+  if (f.search) pill('search', 'جستجو: ' + f.search);
+  if (!pills.length) return '';
+  return '<div class="active-filters-row"><span class="filter-active-label">فیلتر فعال:</span>' + pills.join('') +
+    '<button class="filter-clear-all" type="button" data-act="tx-clear-filters">پاک کردن همه</button></div>';
+}
+function renderTxActiveFilters() {
+  var el = $('txActiveFilters'); if (!el) return;
+  el.innerHTML = txActiveFiltersHtml();
+  el.classList.toggle('hidden', activeFilterCount() === 0);
 }
 
 function syncTxModeDom() {
@@ -4610,13 +5034,11 @@ function setTxMode(mode) {
   txMode = next;
   txLimit = 60;
   if (txMode === 'calendar') {
-    /* برگشت به تقویم: جستجو و فیلتر بازهٔ تاریخ کنار می‌رود تا فهرست همین روز انتخاب‌شده کامل دیده شود */
-    if (txFilters.search || txFilters.from || txFilters.to) {
-      txFilters.search = ''; txFilters.from = ''; txFilters.to = '';
-      var s = $('txSearch'); if (s) s.value = '';
-      var ff = $('fFrom'); if (ff) ff.value = '';
-      var ft = $('fTo'); if (ft) ft.value = '';
-    }
+    /* v33 — برگشت به تقویم همهٔ فیلترهای فعال (از جمله «بدون حساب» که کاربر را حبس می‌کرد) پاک می‌شود تا فهرست همان روز کامل دیده شود */
+    txFilters = { search: '', type: '', accountId: '', categoryId: '', partyId: '', from: '', to: '' };
+    var s = $('txSearch'); if (s) s.value = '';
+    var ff = $('fFrom'); if (ff) ff.value = '';
+    var ft = $('fTo'); if (ft) ft.value = '';
     renderTxCalendar();
   }
   syncTxModeDom();
@@ -4738,12 +5160,14 @@ function renderTx() {
     '<div id="txCalendar" class="' + (calMode ? '' : 'hidden') + '"></div>' +
     '</div>' +
     '<div class="tx-main">' +
+    '<div id="txActiveFilters" class="active-filters hidden" aria-live="polite"></div>' +
     '<div id="txSummary" class="' + (calMode ? 'cal-summary-strip' : 'chip-row small muted') + '"' + (calMode ? '' : ' style="margin: 2px 2px 10px; align-items:center"') + '></div>' +
     '<div id="txList"></div>' +
     '</div>' +
     '</div>';
   if (calMode) renderTxCalendar();
   renderTxList();
+  renderTxActiveFilters();
 }
 
 function updateTxFilterBadge() {
@@ -7218,6 +7642,12 @@ function renderReports() {
   var monthData = reportMonthlySeries(state, b.from, b.to, sel, repYear);
   var turnover = accountTurnover(state, b.from, b.to, sel);
   var filteredTxs = reportTxSort(getFilteredReportTx(state, b.from, b.to, sel));
+  /* v33 — هشدار زرد «بدون حساب» فقط برای تراکنش‌های آرشیونشده (بدون accountId) شمرده می‌شود */
+  var activeUnassignedCount = 0, activeUnassignedSum = 0;
+  for (var au = 0; au < filteredTxs.length; au++) {
+    var aut = filteredTxs[au];
+    if (aut && !aut.deleted && aut.type === 'unassigned' && !aut.accountId) { activeUnassignedCount++; activeUnassignedSum += Number(aut.amount) || 0; }
+  }
   var filteredTotal = filteredTxs.reduce(function (s, tx) { return s + (Number(tx.amount) || 0); }, 0);
   var periodLabel = reportActiveLabel(range);
   var filterCard = reportFilterCardHtml(range, b);
@@ -7263,9 +7693,9 @@ function renderReports() {
       '<div class="stat"><div class="lbl">درآمد بازه</div><div class="val num income">' + dispNum(stats.income) + ' <span class="u">تومان</span></div></div>' +
       '<div class="stat"><div class="lbl">هزینهٔ بازه</div><div class="val num expense">' + dispNum(stats.expense) + ' <span class="u">تومان</span></div></div>' +
       '<div class="stat"><div class="lbl">خالص (درآمد − هزینه)</div><div class="val num ' + (stats.net >= 0 ? 'income' : 'expense') + '">' + dispNum(stats.net) + ' <span class="u">تومان</span></div></div>' +
-      '<div class="stat"><div class="lbl">تعداد تراکنش</div><div class="val num">' + faDigits(String(stats.count)) + ' <span class="u">' + (stats.unassignedCount ? ('· بدون حساب: ' + faDigits(String(stats.unassignedCount))) : '') + '</span></div></div>' +
+      '<div class="stat"><div class="lbl">تعداد تراکنش</div><div class="val num">' + faDigits(String(stats.count)) + ' <span class="u">' + (activeUnassignedCount ? ('· بدون حساب: ' + faDigits(String(activeUnassignedCount))) : '') + '</span></div></div>' +
     '</div>' +
-    (stats.unassignedCount ? '<div class="notice amber mt-8 no-print"><span class="em">' + svgIcon('alert') + '</span><div>' + faDigits(String(stats.unassignedCount)) + ' تراکنش «بدون حساب» (جمع ' + dispNum(stats.unassigned) + ' تومان) در جمع درآمد/هزینه نیامده است؛ در تب تراکنش‌ها با فیلتر «بدون حساب» می‌بینی.</div></div>' : '') +
+    (activeUnassignedCount ? '<div class="notice amber mt-8 no-print"><span class="em">' + svgIcon('alert') + '</span><div>' + faDigits(String(activeUnassignedCount)) + ' تراکنش «بدون حساب» (جمع ' + dispNum(activeUnassignedSum) + ' تومان) در جمع درآمد/هزینه نیامده است؛ در تب تراکنش‌ها با فیلتر «بدون حساب» می‌بینی.</div></div>' : '') +
 
     '<div class="rep-grid">' +
     '<section class="rep-sec">' +
@@ -7549,7 +7979,8 @@ function mergeUnassignedCount(st) {
   var txs = (st && st.transactions) || [];
   for (var i = 0; i < txs.length; i++) {
     var t = txs[i];
-    if (t && !t.deleted && t.type === 'unassigned') n++;
+    /* v33 — تراکنش‌های آرشیوشده (دارای accountId) دیگر در شمارندهٔ هشدار نیستند */
+    if (t && !t.deleted && t.type === 'unassigned' && !t.accountId) n++;
   }
   return n;
 }
@@ -8000,6 +8431,7 @@ function settingsMergeHtml(uc) {
       '<span class="em">' + svgIcon('alert') + '</span>' +
       '<div class="grow"><b>' + faDigits(String(unCount)) + ' تراکنش بدون حساب</b>' +
       '<br><span class="tiny">در هیچ حسابی اثر ندارند؛ برای بررسی و فیلتر مستقیم در تب تراکنش‌ها.</span></div>' +
+      '<button class="btn sm soft" type="button" data-act="archive-unassigned-open">📦 آرشیو با نام دلخواه</button>' +
       '<button class="btn sm soft" type="button" data-act="merge-jump-unassigned">نمایش در تراکنش‌ها</button>' +
       '</div>';
   }
@@ -8498,7 +8930,7 @@ function unassignedSaveIgnored(list) {
     return true;
   } catch (e) { return false; }
 }
-/* فقط تراکنش‌های فعال «بدون حساب» که شناسه‌شان در لیست نادیده‌گرفته‌ها نیست */
+/* v33 — فقط تراکنش‌های فعال «بدون حساب» که هنوز آرشیو نشده‌اند (accountId ندارند) و در لیست نادیده‌گرفته‌ها نیستند */
 function unassignedNewList(st) {
   st = st || state;
   var ignored = new Set(unassignedLoadIgnored());
@@ -8506,7 +8938,7 @@ function unassignedNewList(st) {
   var txs = live((st && st.transactions) || []);
   for (var i = 0; i < txs.length; i++) {
     var t = txs[i];
-    if (!t || t.deleted || t.type !== 'unassigned') continue;
+    if (!t || t.deleted || t.type !== 'unassigned' || t.accountId) continue;
     if (!ignored.has(String(t.id))) out.push(t);
   }
   return out;
@@ -8518,7 +8950,7 @@ function unassignedHiddenCount(st) {
   var all = 0;
   for (var i = 0; i < txs.length; i++) {
     var t = txs[i];
-    if (t && !t.deleted && t.type === 'unassigned') all++;
+    if (t && !t.deleted && t.type === 'unassigned' && !t.accountId) all++;
   }
   return all - unassignedNewList(st).length;
 }
@@ -8549,6 +8981,129 @@ function unassignedResetRowHtml() {
     '</div>';
 }
 
+/* ==========================================================================
+   v33 — آرشیو تراکنش‌های «بدون حساب» با نام دلخواه
+   حساب آرشیوی با archived:true و opening:0 ساخته (یا آرشیو هم‌نام بازاستفاده) می‌شود و
+   تراکنش‌ها فقط accountId می‌گیرند (type همان 'unassigned' می‌ماند) → هیچ اثری روی موجودی،
+   درآمد، هزینه یا سود و زیان ندارد؛ فقط شمارنده‌ها/هشدارهای زرد صفر می‌شوند.
+   ========================================================================== */
+var ARCHIVE_UNASSIGNED_EMPTY_ERR = 'نام حساب نمی‌تواند خالی باشد';
+var ARCHIVE_UNASSIGNED_EXISTS_ERR = 'حسابی با همین نام از قبل وجود دارد؛ نام دیگری انتخاب کن';
+var _archiveUnassigned = null;
+
+function archiveUnassignedCount(st) {
+  st = st || state;
+  var n = 0, txs = (st && st.transactions) || [];
+  for (var i = 0; i < txs.length; i++) {
+    var t = txs[i];
+    if (t && !t.deleted && t.type === 'unassigned' && !t.accountId) n++;
+  }
+  return n;
+}
+function archiveUnassignedBodyHtml() {
+  var r = _archiveUnassigned;
+  if (!r) return '';
+  var cnt = archiveUnassignedCount();
+  return '<div class="archive-info">' +
+      '<div class="tiny muted">' + faDigits(String(cnt)) + ' تراکنش بدون حساب آمادهٔ آرشیو</div>' +
+      '<div class="small">یک نام دلخواه برای حساب آرشیوی انتخاب کن. این تراکنش‌ها در حسابی با پرچم «بایگانی» نگه داشته می‌شوند، در هشدارها شمرده نمی‌شوند و هیچ اثری روی موجودی حساب‌ها، درآمد، هزینه و سود و زیان ندارند.</div>' +
+    '</div>' +
+    '<div class="field">' +
+      '<label for="archiveUnassignedInput">نام حساب آرشیوی</label>' +
+      '<input class="input" id="archiveUnassignedInput" type="text" maxlength="120" autocomplete="off" value="' + esc(r.draft) + '" placeholder="مثلاً: تراکنش‌های آرشیوی قدیمی" aria-label="نام حساب آرشیوی" aria-invalid="' + (r.err ? 'true' : 'false') + '">' +
+    '</div>' +
+    '<div class="cat-rename-err' + (r.err ? '' : ' hidden') + '" id="archiveUnassignedErr" role="alert">' + esc(r.err || '') + '</div>' +
+    '<div class="row cat-rename-actions">' +
+      '<button class="btn grow" type="button" data-close="archiveUnassignedOverlay" id="archiveUnassignedCancel">انصراف</button>' +
+      '<button class="btn primary grow" type="button" data-act="archive-unassigned-save" id="archiveUnassignedSaveBtn">📦 آرشیو کن</button>' +
+    '</div>';
+}
+function archiveUnassignedRender() {
+  var body = $('archiveUnassignedBody');
+  if (body) body.innerHTML = archiveUnassignedBodyHtml();
+}
+function archiveUnassignedFocus() {
+  try { var inp = $('archiveUnassignedInput'); if (inp && inp.focus) inp.focus(); } catch (e) {}
+}
+function archiveUnassignedOpen() {
+  if (!archiveUnassignedCount()) { toast('تراکنش بدون حسابی برای آرشیو نیست', 'ok'); return false; }
+  _archiveUnassigned = { draft: '', err: '' };
+  archiveUnassignedRender();
+  openOverlay('archiveUnassignedOverlay');
+  archiveUnassignedFocus();
+  return true;
+}
+function archiveUnassignedDraftChanged(val) {
+  var r = _archiveUnassigned;
+  if (!r) return;
+  r.draft = val == null ? '' : String(val);
+  if (!r.err) return;
+  r.err = '';
+  var errEl = $('archiveUnassignedErr');
+  if (errEl) { errEl.className = 'cat-rename-err hidden'; errEl.textContent = ''; }
+  var inpEl = $('archiveUnassignedInput');
+  if (inpEl && inpEl.setAttribute) inpEl.setAttribute('aria-invalid', 'false');
+}
+function archiveUnassignedApply(rawName) {
+  var name = normText(rawName || '');
+  if (!name) return { ok: false, error: 'empty' };
+  name = name.slice(0, 120);
+  var i, list = [], txs = state.transactions || [];
+  for (i = 0; i < txs.length; i++) {
+    var t = txs[i];
+    if (t && !t.deleted && t.type === 'unassigned' && !t.accountId) list.push(t);
+  }
+  if (!list.length) return { ok: false, error: 'none' };
+  var acc = null, reused = false, accs = state.accounts || [];
+  for (i = 0; i < accs.length; i++) {
+    var a = accs[i];
+    if (!a || a.deleted) continue;
+    if (normText(a.name) === name) {
+      if (a.archived) { acc = a; reused = true; break; }
+      return { ok: false, error: 'exists' };
+    }
+  }
+  var now = nowISO();
+  if (!acc) {
+    acc = {
+      id: uid('acc'), name: name, opening: 0, last4: '', acctLast4: '', color: '#64748b',
+      archived: true, deleted: false, createdAt: now, updatedAt: now, sample: false, _dirty: true
+    };
+    state.accounts.push(acc);
+  }
+  for (i = 0; i < list.length; i++) {
+    list[i].accountId = acc.id;
+    /* type عمداً 'unassigned' می‌ماند تا هیچ محاسبهٔ موجودی/درآمد/هزینه‌ای عوض نشود */
+    list[i].updatedAt = now;
+    list[i]._dirty = true;
+  }
+  invalidate();
+  save();
+  renderAll();
+  return { ok: true, count: list.length, accountId: acc.id, accountName: acc.name, reused: reused };
+}
+function archiveUnassignedSubmit() {
+  var r = _archiveUnassigned;
+  if (!r) return false;
+  var inp = $('archiveUnassignedInput');
+  if (inp && typeof inp.value === 'string') r.draft = inp.value;
+  var nm = normText(r.draft || '');
+  if (!nm) {
+    r.err = ARCHIVE_UNASSIGNED_EMPTY_ERR;
+    archiveUnassignedRender(); archiveUnassignedFocus();
+    return false;
+  }
+  var res = archiveUnassignedApply(nm);
+  if (!res.ok) {
+    r.err = res.error === 'exists' ? ARCHIVE_UNASSIGNED_EXISTS_ERR : (res.error === 'none' ? 'تراکنش بدون حسابی برای آرشیو نیست' : ARCHIVE_UNASSIGNED_EMPTY_ERR);
+    archiveUnassignedRender(); archiveUnassignedFocus();
+    return false;
+  }
+  closeOverlay('archiveUnassignedOverlay');
+  toast(faDigits(String(res.count)) + ' تراکنش بدون حساب در حساب «' + res.accountName + '» آرشیو شد', 'ok');
+  return true;
+}
+
 function renderSettings() {
   var el = $('view-settings');
   var uc = usageCounts();
@@ -8572,16 +9127,29 @@ function renderSettings() {
   html += section('backup', 'ایمپورت و بکاپ', 'download', '', settingsBackupHtml());
   html += section('lock', 'قفل رمز (PIN)', 'lock', state.settings.pinHash ? 'فعال' : '', settingsLockHtml());
   html += section('sync', 'همگام‌سازی ابری خصوصی (Supabase)', 'cloud', sbGetSession() ? 'متصل' : '', settingsSyncHtml());
-  html += section('about', 'درباره و راهنمای آیفون', 'alert', '',
+  html += section('about', 'درباره و راهنمای نصب', 'alert', '',
     '<div class="guide">' +
-      '<b>نصب روی آیفون (PWA):</b><ol>' +
+      '<b>نصب آفلاین روی دسکتاپ (Chrome / Edge):</b><ol>' +
+        '<li>یک‌بار با اینترنت باز کن تا همهٔ فایل‌ها برای استفادهٔ آفلاین کش شوند.</li>' +
+        '<li>روی آیکون نصب (<b>⊕</b>) در نوار آدرس بزن تا به‌عنوان برنامهٔ مستقل نصب شود.</li>' +
+      '</ol>' +
+      '<b>نصب روی آیفون (Safari):</b><ol>' +
         '<li>سایت را در <b>Safari</b> باز کن (باید روی HTTPS باشد).</li>' +
-        '<li>دکمهٔ <b>Share</b> (مربع با فلش) → <b>Add to Home Screen</b> → Add.</li>' +
+        '<li>دکمهٔ <b>Share</b> (مربع با فلش) ← <b>Add to Home Screen</b> → Add.</li>' +
         '<li>از این به بعد از آیکون اپ مثل یک اپ واقعی باز می‌شود و آفلاین هم کار می‌کند.</li>' +
+      '</ol>' +
+      '<b>نصب روی اندروید (Chrome):</b><ol>' +
+        '<li>سایت را در <b>Chrome</b> باز کن (باید روی HTTPS باشد).</li>' +
+        '<li>منوی <b>⋮</b> ← <b>Install app</b> / <b>Add to Home screen</b>.</li>' +
       '</ol>' +
       '<b>پیامک بانکی:</b> در برگهٔ ثبت سریع، متن پیامک را بچسبان و «تجزیه پیامک» را بزن؛ برای خودکارسازی با Shortcuts راهنمای کوتاه همان‌جاست (آدرس <code>?sms=متن_پیامک</code>).<br><br>' +
       '<b>حریم خصوصی:</b> همهٔ داده‌ها به‌صورت پیش‌فرض فقط در همین مرورگر (IndexedDB، ظرفیت بالا مخصوص هزاران تراکنش) می‌ماند و هیچ سرور یا CDN خارجی‌ای در کار نیست. اگر همگام‌سازی Supabase را روشن کنی، انتقال فقط با ورود واقعی خودت انجام می‌شود و سرور با RLS (auth.uid() = user_id) از ردیف‌های تو محافظت می‌کند.<br><br>' +
       '<b>نسخه:</b> ' + APP_VERSION + ' · کاملاً راست‌به‌چپ، تومان، تاریخ شمسی' +
+      '<div class="theme-inline" id="aboutThemeWrap">' +
+        '<div class="small bold">🎨 پوستهٔ برنامه</div>' +
+        '<div id="aboutThemeRow"><div class="theme-inline-grid">' + themeOptionsHtml(true) + '</div></div>' +
+        '<div class="tiny muted">هر پوسته در حالت روشن و تاریک کار می‌کند و انتخابش روی همین دستگاه ذخیره می‌شود.</div>' +
+      '</div>' +
     '</div>');
   html += '</div>';
   html += '<div class="tiny faint center mt-12" style="padding-bottom:12px">حسابداری زیار · دادهٔ تو، روی دستگاه خودت</div>';
@@ -9800,6 +10368,15 @@ function handleAction(act, el) {
     case 'tx-clear-filters':
       txFilters = { search: '', type: '', accountId: '', categoryId: '', partyId: '', from: '', to: '' };
       txLimit = 60; txFiltersOpen = false; renderTx(); break;
+    case 'tx-clear-filter':
+      (function () {
+        var key = el.getAttribute('data-key') || '';
+        if (!key || !Object.prototype.hasOwnProperty.call(txFilters, key)) return;
+        txFilters[key] = '';
+        txLimit = 60;
+        renderTx();
+      })();
+      break;
     case 'tx-range': setTxRange(el.getAttribute('data-range')); break;
     case 'tx-more': txLimit += 60; renderTxList(); break;
 
@@ -9845,6 +10422,11 @@ function handleAction(act, el) {
     case 'dup-reset-ignored': dupResetIgnored(); break;
     case 'dismiss-unassigned': unassignedDismissAll(); break;
     case 'reset-unassigned-ignored': unassignedResetIgnored(); break;
+    /* v33 — آرشیو تراکنش‌های بدون حساب با نام دلخواه و انتخاب پوسته */
+    case 'archive-unassigned-open': archiveUnassignedOpen(); break;
+    case 'archive-unassigned-save': archiveUnassignedSubmit(); break;
+    case 'theme-open': openThemePicker(); break;
+    case 'theme-pick': pickTheme(el.getAttribute('data-theme-key') || 'classic'); break;
 
     /* تنظیمات: موجودیت‌ها */
     case 'acc-add': openForm('account'); break;
@@ -9985,6 +10567,7 @@ function bindAppEvents() {
     }
     if (el.id === 'repCatSearch') { repCatQuery = el.value || ''; renderRepCatPicker(); return; }
     if (el.id === 'catGroupRenameInput') { catGroupRenameDraftChanged(el.value); return; }
+    if (el.id === 'archiveUnassignedInput') { archiveUnassignedDraftChanged(el.value); return; }
   });
 
   document.addEventListener('keydown', function (e) {
@@ -9995,6 +10578,10 @@ function bindAppEvents() {
     if (e.key === 'Enter' && e.target && e.target.id === 'catGroupRenameInput') {
       e.preventDefault();
       catGroupRenameSubmit();
+    }
+    if (e.key === 'Enter' && e.target && e.target.id === 'archiveUnassignedInput') {
+      e.preventDefault();
+      archiveUnassignedSubmit();
     }
   });
 
@@ -10121,7 +10708,7 @@ var PA = {
   defaultState: defaultState, normalizeState: normalizeState,
   installmentDueDate: installmentDueDate, PERIODS: PERIODS,
   makeDemoData: makeDemoData,
-  _render: { renderHome: renderHome, renderTx: renderTx, renderTxList: renderTxList, renderLoans: renderLoans, renderReports: renderReports, renderSettings: renderSettings, switchTab: switchTab, renderAll: renderAll, applyTxFilters: applyTxFilters, txRowHtml: txRowHtml },
+  _render: { renderHome: renderHome, renderTx: renderTx, renderTxList: renderTxList, renderLoans: renderLoans, renderReports: renderReports, renderSettings: renderSettings, switchTab: switchTab, renderAll: renderAll, applyTxFilters: applyTxFilters, txRowHtml: txRowHtml, txActiveFiltersHtml: txActiveFiltersHtml, renderTxActiveFilters: renderTxActiveFilters },
   _cal: {
     buildCalendarMonthGrid: buildCalendarMonthGrid, txDayIndex: txDayIndex, calDayDots: calDayDots,
     renderTxCalendar: renderTxCalendar, calSummaryHtml: calSummaryHtml, calSelectedDate: calSelectedDate,
@@ -10151,7 +10738,23 @@ var PA = {
   _unassigned: {
     loadIgnored: unassignedLoadIgnored, saveIgnored: unassignedSaveIgnored,
     newList: unassignedNewList, newCount: unassignedNewCount, hiddenCount: unassignedHiddenCount,
-    dismissAll: unassignedDismissAll, resetIgnored: unassignedResetIgnored, key: UNASSIGNED_IGNORE_KEY
+    dismissAll: unassignedDismissAll, resetIgnored: unassignedResetIgnored, key: UNASSIGNED_IGNORE_KEY,
+    archiveCount: archiveUnassignedCount
+  },
+  /* v33 — آرشیو تراکنش‌های بدون حساب با نام دلخواه + چهار پوستهٔ انتخابی */
+  _archiveUnassigned: {
+    open: archiveUnassignedOpen, submit: archiveUnassignedSubmit, apply: archiveUnassignedApply,
+    bodyHtml: archiveUnassignedBodyHtml, render: archiveUnassignedRender, draftChanged: archiveUnassignedDraftChanged,
+    count: archiveUnassignedCount, state: function () { return _archiveUnassigned; },
+    emptyErr: ARCHIVE_UNASSIGNED_EMPTY_ERR, existsErr: ARCHIVE_UNASSIGNED_EXISTS_ERR
+  },
+  _theme: {
+    list: PA_THEMES, key: PA_THEME_KEY, normalize: normalizeColorTheme,
+    current: currentColorTheme, label: colorThemeLabel, apply: applyColorTheme, set: setColorTheme,
+    pick: pickTheme, open: openThemePicker, optionsHtml: themeOptionsHtml, pickerBodyHtml: themePickerBodyHtml,
+    resolved: resolvedTheme, applyTheme: applyTheme, cycle: cycleTheme,
+    mode: function () { return state.settings.theme || 'auto'; },
+    setMode: function (m) { state.settings.theme = (m === 'light' || m === 'dark' || m === 'auto') ? m : 'auto'; applyTheme(); return resolvedTheme(); }
   },
   normalizeJtime: normalizeJtime, nowJtime: nowJtime, jtimeFa: jtimeFa,
   DEFAULT_SB_URL: DEFAULT_SB_URL, DEFAULT_SB_KEY: DEFAULT_SB_KEY,
