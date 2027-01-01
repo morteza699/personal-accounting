@@ -1144,9 +1144,9 @@
     .picker-btn .ph { color: var(--faint); font-size: 13.5px; }
     .picker-btn svg { width: 16px; height: 16px; color: var(--faint); flex: none; }
     .picker-btn .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-inline-end: 6px; flex: none; }
-    /* v34 — نوار اسکرولی «بابت‌های اخیر» بالای کادر دسته‌بندی در فرم ثبت/ویرایش تراکنش؛ هم‌عرض همان .field دسته‌بندی */
-    .recent-babat-field { margin-bottom: 10px; }
-    .recent-babat-scroll {
+    /* v35 — نوار اسکرولی «دسته‌بندی‌های اخیر» بالای کادر دسته‌بندی در فرم ثبت/ویرایش تراکنش؛ هم‌عرض همان .field دسته‌بندی */
+    .recent-cat-field { margin-bottom: 10px; }
+    .recent-cat-scroll {
       display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
       width: 100%; max-width: 100%; min-width: 0;
       overflow-x: auto; overflow-y: hidden;
@@ -1154,8 +1154,8 @@
       padding: 2px 1px 4px; margin: 0;
       scrollbar-width: none; -ms-overflow-style: none;
     }
-    .recent-babat-scroll::-webkit-scrollbar { display: none; }
-    .recent-babat-chip {
+    .recent-cat-scroll::-webkit-scrollbar { display: none; }
+    .recent-cat-chip {
       flex: 0 0 auto; white-space: nowrap;
       display: inline-flex; align-items: center; justify-content: center;
       min-height: 32px; padding: 5px 13px;
@@ -1165,15 +1165,16 @@
       cursor: pointer; user-select: none; -webkit-user-select: none;
       transition: background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease;
     }
-    .recent-babat-chip:active { transform: scale(.96); }
-    .recent-babat-chip.active {
+    .recent-cat-chip .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-inline-end: 6px; flex: none; }
+    .recent-cat-chip:active { transform: scale(.96); }
+    .recent-cat-chip.active {
       background: var(--primary-tint); border-color: var(--primary); color: var(--primary);
     }
     @media (hover: hover) {
-      .recent-babat-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-tint); }
+      .recent-cat-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-tint); }
     }
     @media (max-width: 380px) {
-      .recent-babat-chip { font-size: 12px; padding: 4px 11px; min-height: 30px; }
+      .recent-cat-chip { font-size: 12px; padding: 4px 11px; min-height: 30px; }
     }
     #pickerOverlay .sheet { display: flex; flex-direction: column; height: 74dvh; max-height: 520px; }
     .picker-search { padding: 0 14px 8px; flex: none; }
@@ -1694,9 +1695,9 @@
         overflow: visible; padding: 4px 4px 14px;
       }
       .acc-card { flex: initial; }
-      /* v34 — مقیاس میانی نوار بابت‌های اخیر در تبلت */
-      .recent-babat-scroll { gap: 7px; padding: 2px 2px 6px; }
-      .recent-babat-chip { font-size: 13px; padding: 7px 14px; min-height: 35px; }
+      /* v35 — مقیاس میانی نوار دسته‌بندی‌های اخیر در تبلت */
+      .recent-cat-scroll { gap: 7px; padding: 2px 2px 6px; }
+      .recent-cat-chip { font-size: 13px; padding: 7px 14px; min-height: 35px; }
     }
 
     /* ------------------------------------------------- دسکتاپ (>= 960px) --- */
@@ -1869,17 +1870,18 @@
       #pickerOverlay .sheet { max-width: 520px; height: 66dvh; max-height: 520px; }
       #confirmOverlay .sheet { max-width: 440px; }
 
-      /* --- v34: نوار «بابت‌های اخیر» در وب/دسکتاپ — هم‌عرض کادر دسته‌بندی، با اندازه و اسکرول‌بار متناسب وب --- */
-      .recent-babat-field > span { font-size: 12.5px; }
-      .recent-babat-scroll {
+      /* --- v35: نوار «دسته‌بندی‌های اخیر» در وب/دسکتاپ — هم‌عرض کادر دسته‌بندی، با اندازه و اسکرول‌بار متناسب وب --- */
+      .recent-cat-field > span { font-size: 12.5px; }
+      .recent-cat-scroll {
         gap: 8px; padding: 3px 2px 8px;
         scrollbar-width: thin; scrollbar-color: var(--border-2) transparent;
       }
-      .recent-babat-scroll::-webkit-scrollbar { display: block; height: 6px; }
-      .recent-babat-scroll::-webkit-scrollbar-track { background: transparent; }
-      .recent-babat-scroll::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 99px; }
-      .recent-babat-scroll::-webkit-scrollbar-thumb:hover { background: var(--muted); }
-      .recent-babat-chip { font-size: 13.5px; padding: 8px 16px; min-height: 38px; }
+      .recent-cat-scroll::-webkit-scrollbar { display: block; height: 6px; }
+      .recent-cat-scroll::-webkit-scrollbar-track { background: transparent; }
+      .recent-cat-scroll::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 99px; }
+      .recent-cat-scroll::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+      .recent-cat-chip { font-size: 13.5px; padding: 8px 16px; min-height: 38px; }
+      .recent-cat-chip .dot { width: 9px; height: 9px; }
     }
 
   </style>
@@ -5641,90 +5643,116 @@ function txCatKindOf(catId) {
   return c ? txCatKind(c.name) : '';
 }
 
-/* v34 — «بابت‌های اخیر»: حداکثر ۱۰ بابت آخر (مقدار کادر توضیحات/بابت تراکنش) در نواری اسکرولی بالای کادر دسته‌بندی */
-var RECENT_BABAT_KEY = 'pa_recent_babat_v1';
-var RECENT_BABAT_MAX = 10;
-function readRecentBabatStore() {
+/* v35 — «دسته‌بندی‌های اخیر»: حداکثر ۱۰ دستهٔ آخرِ معتبر برای نوع فعلی تراکنش در نواری اسکرولی بالای کادر دسته‌بندی؛ انتخاب هر چیپ مستقیم categoryId را ست می‌کند */
+var RECENT_CAT_KEY = 'pa_recent_cats_v1';
+var RECENT_CAT_LEGACY_KEY = 'pa_recent_babat_v1';
+var RECENT_CAT_MAX = 10;
+var RECENT_CAT_STORE_MAX = 60;
+function recentCatId(v) { return String(v == null ? '' : v).trim(); }
+/* دستهٔ زنده (حذف/بایگانی‌نشده) و هم‌نوع با تراکنش فعلی — دقیقاً همان شرط فهرست انتخابگر دسته */
+function recentCatValid(c, type) {
+  if (!c || c.deleted || c.archived) return false;
+  if (!type || type === 'transfer') return false;
+  if (type === 'unassigned') return true;
+  return c.kind === 'both' || c.kind === type;
+}
+function readRecentCatStore() {
   var out = [], seen = {};
   /* حالت نمایشی ?demo=1 نباید به هیچ حافظه‌ای دست بزند */
   if (_demoMode) return out;
   try {
     if (typeof localStorage === 'undefined') return out;
-    var arr = JSON.parse(localStorage.getItem(RECENT_BABAT_KEY) || '[]');
+    /* کلید قدیمی v34 («بابت‌های اخیر») دیگر خوانده/نوشته نمی‌شود؛ حذف می‌شود تا بیشتر از این نگه داشته نشود */
+    try { localStorage.removeItem(RECENT_CAT_LEGACY_KEY); } catch (e0) {}
+    var arr = JSON.parse(localStorage.getItem(RECENT_CAT_KEY) || '[]');
     if (!Array.isArray(arr)) return out;
-    for (var i = 0; i < arr.length && out.length < RECENT_BABAT_MAX; i++) {
-      var v = normText(arr[i] || '');
+    for (var i = 0; i < arr.length && out.length < RECENT_CAT_STORE_MAX; i++) {
+      var v = recentCatId(arr[i]);
       if (!v || seen[v]) continue;
       seen[v] = true; out.push(v);
     }
   } catch (e) {}
   return out;
 }
-function writeRecentBabatStore(list) {
+function writeRecentCatStore(list) {
+  if (_demoMode) return;
   try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(RECENT_BABAT_KEY, JSON.stringify((list || []).slice(0, RECENT_BABAT_MAX)));
+    if (typeof localStorage !== 'undefined') localStorage.setItem(RECENT_CAT_KEY, JSON.stringify((list || []).slice(0, RECENT_CAT_STORE_MAX)));
   } catch (e) {}
 }
-function rememberRecentBabat(desc) {
-  var v = normText(desc || '');
+function rememberRecentCat(catId) {
+  var v = recentCatId(catId);
   if (!v || _demoMode) return;
-  var list = readRecentBabatStore().filter(function (x) { return x !== v; });
+  var list = readRecentCatStore().filter(function (x) { return x !== v; });
   list.unshift(v);
-  writeRecentBabatStore(list);
+  writeRecentCatStore(list);
 }
-function recentBabatList() {
+function recentCatList(type) {
   var out = [], seen = {};
-  function add(v) {
-    v = normText(v || '');
-    if (!v || seen[v]) return;
-    seen[v] = true; out.push(v);
+  if (!type || type === 'transfer') return out;
+  function add(id) {
+    id = recentCatId(id);
+    if (!id || seen[id]) return;
+    if (!recentCatValid(getCat(id), type)) return;
+    seen[id] = true; out.push(id);
   }
-  readRecentBabatStore().forEach(add);
-  /* تراکنش‌های ذخیره‌شده از جدیدترین (تاریخ، ساعت، زمان ایجاد) به قدیمی‌تر، برای پر کردن باقی خانه‌های خالی */
-  var txs = live(state.transactions || []).filter(function (t) { return t && normText(t.desc || ''); });
+  readRecentCatStore().forEach(add);
+  /* تراکنش‌های ذخیره‌شدهٔ همین نوع از جدیدترین (تاریخ، ساعت، زمان ایجاد) به قدیمی‌تر، برای پر کردن باقی خانه‌های خالی */
+  var txs = live(state.transactions || []).filter(function (t) {
+    if (!t || !recentCatId(t.categoryId)) return false;
+    if (type === 'unassigned') return t.type === 'unassigned';
+    return t.type === type;
+  });
   txs.sort(function (a, b) {
     return String(b.date || '').localeCompare(String(a.date || ''))
       || normalizeJtime(b.jtime || '').localeCompare(normalizeJtime(a.jtime || ''))
       || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
   });
-  for (var i = 0; i < txs.length && out.length < RECENT_BABAT_MAX; i++) add(txs[i].desc);
-  return out.slice(0, RECENT_BABAT_MAX);
+  for (var i = 0; i < txs.length && out.length < RECENT_CAT_MAX; i++) add(txs[i].categoryId);
+  return out.slice(0, RECENT_CAT_MAX);
 }
-function recentBabatBarHtml(f) {
+/* نام کوتاه دسته؛ فقط اگر نام بین دسته‌های زندهٔ همین نوع تکراری باشد سرگروه هم می‌آید تا چیپ گنگ نباشد */
+function recentCatLabel(c, type) {
+  var name = normText((c && c.name) || '');
+  var g = catGroupName(c);
+  if (!g) return name;
+  var cats = state.categories || [];
+  for (var i = 0; i < cats.length; i++) {
+    var o = cats[i];
+    if (!o || o.id === c.id || !recentCatValid(o, type)) continue;
+    if (normText(o.name || '') === name) return g + ' / ' + name;
+  }
+  return name;
+}
+function recentCatBarHtml(f) {
   if (!f || f.type === 'transfer') return '';
-  var list = recentBabatList();
+  var list = recentCatList(f.type);
   if (!list.length) return '';
-  var cur = normText(f.desc || '');
-  var chips = list.map(function (v) {
-    var on = cur === v;
-    return '<button type="button" class="recent-babat-chip' + (on ? ' active' : '') + '" data-act="tx-recent-babat" data-value="' + esc(v) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(v) + '">' + esc(v) + '</button>';
+  var cur = recentCatId(f.categoryId);
+  var chips = list.map(function (id) {
+    var c = getCat(id);
+    var on = cur === id;
+    var label = recentCatLabel(c, f.type);
+    return '<button type="button" class="recent-cat-chip' + (on ? ' active' : '') + '" data-act="tx-recent-cat" data-value="' + esc(id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(label) + '"><span class="dot" style="background:' + esc(c.color || '#2f6fed') + '"></span>' + esc(label) + '</button>';
   }).join('');
-  return '<div class="field recent-babat-field" id="txRecentBabatField">' +
-    '<span id="txRecentBabatLabel">بابت‌های اخیر</span>' +
-    '<div class="recent-babat-scroll" id="txRecentBabatScroll" role="group" aria-label="بابت‌های اخیر">' + chips + '</div>' +
+  return '<div class="field recent-cat-field" id="txRecentCatField">' +
+    '<span id="txRecentCatLabel">دسته‌بندی‌های اخیر</span>' +
+    '<div class="recent-cat-scroll" id="txRecentCatScroll" role="group" aria-label="دسته‌بندی‌های اخیر">' + chips + '</div>' +
   '</div>';
 }
-function pickRecentBabat(val) {
-  var v = normText(val || '');
-  if (!v) return;
-  if (txForm) txForm.desc = v;
-  var d = $('txDesc');
-  if (d) {
-    d.value = v;
-    try { d.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
-  }
-  syncRecentBabatActive();
-}
-function syncRecentBabatActive() {
-  var field = $('txRecentBabatField');
-  if (!field) return;
-  var d = $('txDesc');
-  var cur = normText(d ? d.value : (txForm ? txForm.desc : ''));
-  qsa('.recent-babat-chip', field).forEach(function (b) {
-    var on = !!cur && normText(b.getAttribute('data-value') || '') === cur;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
+function pickRecentCat(catId) {
+  if (!txForm) return;
+  var id = recentCatId(catId);
+  if (!recentCatValid(id ? getCat(id) : null, txForm.type)) return;
+  readTxForm();
+  txForm.categoryId = id;
+  /* v27 — مثل انتخاب از خود انتخابگر: اگر دستهٔ تازه با نوع طلب/بدهی هم‌خوان نیست، لینک طلب/بدهی پاک شود تا فرم ساده بماند */
+  var nk = txCatKindOf(id);
+  var wantsDebt = (txForm.type === 'expense' && nk === 'debt-pay') || (txForm.type === 'income' && nk === 'debt-receive');
+  if (!wantsDebt) txForm.debtId = '';
+  state.settings.lastCategoryId = id;
+  /* همان مسیر انتخاب از انتخابگر: فرم از روی txForm دوباره رندر می‌شود؛ پس #txCatBtn و چیپ فعال (active/aria-pressed) هم‌زمان به‌روز می‌شوند و #txDesc دست‌نخورده می‌ماند */
+  renderTxForm({ smsOpen: qs('#smsBox') ? qs('#smsBox').open : false });
 }
 
 function renderTxForm(opts) {
@@ -5941,7 +5969,7 @@ function renderTxForm(opts) {
       '</div>' +
     '</div>' +
     accountHtml +
-    recentBabatBarHtml(f) +
+    recentCatBarHtml(f) +
     catHtml +
     debtLinkHtml +
     partyFieldHtml +
@@ -6227,8 +6255,8 @@ function saveTxForm() {
     if (!lendParty || lendParty.deleted) { toast('برای «قرض دادن» شخص (طرف‌حساب) را انتخاب کن', 'error'); return; }
   }
 
-  /* v34 — بابتِ ذخیره‌شده به صدر نوار «بابت‌های اخیر» اضافه می‌شود */
-  rememberRecentBabat(f.desc || '');
+  /* v35 — دستهٔ ذخیره‌شده به صدر نوار «دسته‌بندی‌های اخیر» اضافه می‌شود (تکراری به ابتدا منتقل و در سقف ۱۰ نگه داشته می‌شود) */
+  rememberRecentCat(type === 'transfer' ? '' : f.categoryId);
 
   if (f.isEdit) {
     var tx = null;
@@ -10465,7 +10493,7 @@ function handleAction(act, el) {
     case 'tx-delete': if (txForm && txForm.id) deleteTxById(txForm.id); break;
     case 'tx-set-type': setTxType(el.getAttribute('data-type')); break;
     case 'tx-pick-cat': pickTxCategory(); break;
-    case 'tx-recent-babat': pickRecentBabat(el.getAttribute('data-value') || ''); break;
+    case 'tx-recent-cat': pickRecentCat(el.getAttribute('data-value') || ''); break;
     case 'tx-pick-party': pickTxParty(); break;
     case 'parse-sms':
       (function () {
@@ -10685,7 +10713,7 @@ function bindAppEvents() {
     var el = e.target;
     if (!el || !el.id) return;
     if (el.id === 'lockPin') { renderPinDots(); return; }
-    if (el.id === 'txDesc') { if (txForm) txForm.desc = el.value; syncRecentBabatActive(); return; }
+    if (el.id === 'txDesc') { if (txForm) txForm.desc = el.value; return; }
     if (el.id === 'txSearch') {
       var val = el.value;
       debounceSearch(function () { applyTxSearch(val); });
@@ -10734,9 +10762,9 @@ function bindAppEvents() {
     }
   }, true);
 
-  /* v34 — اسکرول افقی نوار بابت‌های اخیر با چرخ ماوس در وب/دسکتاپ (ترک‌پد افقی از قبل کار می‌کند) */
+  /* v35 — اسکرول افقی نوار دسته‌بندی‌های اخیر با چرخ ماوس در وب/دسکتاپ (ترک‌پد افقی از قبل کار می‌کند) */
   document.addEventListener('wheel', function (e) {
-    var sc = e.target && e.target.closest ? e.target.closest('#txRecentBabatScroll') : null;
+    var sc = e.target && e.target.closest ? e.target.closest('#txRecentCatScroll') : null;
     if (!sc || sc.scrollWidth <= sc.clientWidth) return;
     if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
     e.preventDefault();

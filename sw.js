@@ -1,5 +1,5 @@
 /* حسابداری زیار — Service Worker آفلاین‌اول (بدون هیچ CDN خارجی) */
-const CACHE_NAME = 'personal-accounting-v34';
+const CACHE_NAME = 'personal-accounting-v35';
 const NAV_NETWORK_TIMEOUT_MS = 2000;
 const APP_SHELL = [
   './',
