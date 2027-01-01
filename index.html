@@ -973,6 +973,21 @@
     .cat-group > summary .chev svg { width: 16px; height: 16px; display: block; }
     .cat-group[open] > summary .chev { transform: rotate(180deg); }
     .cat-group > summary .badge-soft { font-size: 10.5px; padding: 2px 8px; }
+    /* v32 — دکمهٔ ✏️ تغییر نام سرگروه روی سربرگ سرگروه‌ها + پنجرهٔ تغییر نام */
+    .cat-group > summary .cat-group-rename-btn {
+      width: 28px; height: 28px; border-radius: 9px; flex: none;
+      color: var(--muted); border-color: transparent; background: transparent; box-shadow: none;
+    }
+    .cat-group > summary .cat-group-rename-btn svg { width: 15px; height: 15px; }
+    .cat-group > summary .cat-group-rename-btn:hover { background: var(--fill); color: var(--primary); }
+    .cat-rename-cur {
+      border: 1px solid var(--border); border-radius: 14px; background: var(--card-2);
+      padding: 10px 12px; margin: 4px 0 12px;
+    }
+    .cat-rename-cur-name { font-size: 15px; font-weight: 800; margin: 2px 0; word-break: break-word; }
+    .cat-rename-err { color: var(--danger); font-size: 12px; font-weight: 700; margin: -4px 0 10px; }
+    .cat-rename-merge { margin: 0 0 12px; }
+    .cat-rename-actions { gap: 8px; margin-top: 4px; }
     .cat-group-body { padding: 0 12px 8px; border-top: 1px solid var(--border); }
     .cat-group-body .list-row { padding: 9px 0; }
     .cat-add-in-group { margin: 4px 0; font-size: 11.5px; }
@@ -1704,6 +1719,17 @@
 <div class="overlay center" id="confirmOverlay">
   <div class="sheet" role="alertdialog" aria-modal="true">
     <div class="sheet-body" id="confirmBody" style="padding: 18px 18px 14px;"></div>
+  </div>
+</div>
+
+<!-- ==================== تغییر نام سرگروه دسته‌بندی (v32) ==================== -->
+<div class="overlay center" id="catGroupRenameOverlay" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="catGroupRenameTitle">
+    <div class="sheet-head">
+      <h3 id="catGroupRenameTitle">تغییر نام سرگروه</h3>
+      <button class="icon-btn sm plain" type="button" data-close="catGroupRenameOverlay" aria-label="بستن">✕</button>
+    </div>
+    <div class="sheet-body" id="catGroupRenameBody"></div>
   </div>
 </div>
 
@@ -3193,6 +3219,7 @@ function closeOverlay(id) {
   el.classList.remove('open');
   el.setAttribute('aria-hidden', 'true');
   if (id === 'pickerOverlay' && typeof _picker !== 'undefined') _picker = null;
+  if (id === 'catGroupRenameOverlay' && typeof _catGroupRename !== 'undefined') _catGroupRename = null;
   if (!qs('.overlay.open')) document.body.style.overflow = '';
 }
 function closeAllOverlays() {
@@ -7463,6 +7490,7 @@ function settingsCategoriesHtml(uc) {
     var gkey = catGroupKey(g);
     return '<details class="cat-group" data-cat-group="' + esc(gkey) + '"' + (catGroupOpenState[gkey] ? ' open' : '') + '>' +
       '<summary><span class="grow ellipsis">' + esc(g || 'بدون سرگروه') + '</span>' +
+        (g ? '<button class="icon-btn sm plain cat-group-rename-btn" type="button" data-act="cat-group-rename" data-group="' + esc(g) + '" title="✏️ تغییر نام سرگروه" aria-label="✏️ تغییر نام سرگروه">' + svgIcon('edit') + '</button>' : '') +
         '<span class="badge-soft tiny">' + faDigits(String(list.length)) + ' دسته</span>' +
         '<span class="chev">' + svgIcon('chev') + '</span></summary>' +
       '<div class="cat-group-body">' + list.map(function (c) { return catRowHtml(c, uc); }).join('') +
@@ -7746,6 +7774,143 @@ function mergeGroupInto(fromGroup, toGroup) {
   }
   if (moved > 0) { invalidate(); save(); renderAll(); }
   return moved;
+}
+
+/* ==========================================================================
+   v32 — تغییر نام سرگروه دسته‌بندی‌ها از روی سربرگ هر سرگروه (تنظیمات ← دسته‌بندی‌ها)
+   فقط groupName دسته‌های زندهٔ همان سرگروه عوض می‌شود (همگام‌سازی با همان ستون group_name)
+   و اگر نام مقصد از قبل وجود داشته باشد، اول تأیید ادغام گرفته می‌شود.
+   ========================================================================== */
+var _catGroupRename = null;
+var CAT_GROUP_RENAME_EMPTY_ERR = 'نام سرگروه نمی‌تواند خالی باشد';
+
+/* تعداد دسته‌های زندهٔ (حذف‌نشده و بایگانی‌نشده) یک سرگروه نام‌دار */
+function catGroupRenameCount(group) {
+  var gn = normText(group || '');
+  if (!gn) return 0;
+  return live(state.categories).filter(function (c) {
+    return c && !c.archived && catGroupName(c) === gn;
+  }).length;
+}
+
+/* بدنهٔ پنجرهٔ «تغییر نام سرگروه» (خالص و قابل آزمون) */
+function catGroupRenameBodyHtml() {
+  var r = _catGroupRename;
+  if (!r) return '';
+  var cnt = catGroupRenameCount(r.from);
+  var merging = !!r.pendingMerge;
+  return '<div class="cat-rename-cur">' +
+      '<div class="tiny muted">سرگروه فعلی</div>' +
+      '<div class="cat-rename-cur-name" id="catGroupRenameCurrent">' + esc(r.from) + '</div>' +
+      '<div class="tiny muted" id="catGroupRenameCount">' + faDigits(String(cnt)) + ' دسته در این سرگروه</div>' +
+    '</div>' +
+    '<div class="field">' +
+      '<label for="catGroupRenameInput">نام جدید سرگروه</label>' +
+      '<input class="input" id="catGroupRenameInput" type="text" autocomplete="off" value="' + esc(r.draft) + '" placeholder="نام تازهٔ سرگروه" aria-label="نام جدید سرگروه" aria-invalid="' + (r.err ? 'true' : 'false') + '">' +
+    '</div>' +
+    '<div class="cat-rename-err' + (r.err ? '' : ' hidden') + '" id="catGroupRenameErr" role="alert">' + esc(r.err || '') + '</div>' +
+    '<div class="notice amber cat-rename-merge' + (merging ? '' : ' hidden') + '" id="catGroupRenameMerge" role="status">' +
+      (merging
+        ? ('<span class="em">' + svgIcon('alert') + '</span><div>سرگروه «<b>' + esc(r.pendingMerge) + '</b>» از قبل وجود دارد. با ادامه، همهٔ ' + faDigits(String(cnt)) + ' دستهٔ این سرگروه به «<b>' + esc(r.pendingMerge) + '</b>» منتقل (ادغام) می‌شوند.</div>')
+        : '') +
+    '</div>' +
+    '<div class="row cat-rename-actions">' +
+      '<button class="btn grow" type="button" data-close="catGroupRenameOverlay" id="catGroupRenameCancel">انصراف</button>' +
+      '<button class="btn primary grow" type="button" data-act="cat-group-rename-save" id="catGroupRenameSaveBtn">' + (merging ? 'تأیید ادغام و تغییر نام' : 'ذخیرهٔ نام جدید') + '</button>' +
+    '</div>';
+}
+
+function catGroupRenameRender() {
+  var body = $('catGroupRenameBody');
+  if (body) body.innerHTML = catGroupRenameBodyHtml();
+}
+
+function catGroupRenameFocus() {
+  try { var inp = $('catGroupRenameInput'); if (inp && inp.focus) inp.focus(); } catch (e) {}
+}
+
+/* باز کردن پنجرهٔ تغییر نام برای یک سرگروه نام‌دار (سرگروه خالی = «بدون سرگروه» قابل تغییر نام نیست) */
+function catGroupRenameOpen(group) {
+  var from = normText(group || '');
+  if (!from) return false;
+  if (!catGroupRenameCount(from)) { toast('سرگروه «' + from + '» دستهٔ فعالی ندارد', 'error'); return false; }
+  _catGroupRename = { from: from, draft: from, err: '', pendingMerge: '' };
+  catGroupRenameRender();
+  openOverlay('catGroupRenameOverlay');
+  catGroupRenameFocus();
+  return true;
+}
+
+/* تغییر نام واقعی: همهٔ دسته‌های زندهٔ سرگروه مبدأ → نام مقصد؛ id/رنگ/نوع و تراکنش‌ها دست‌نخورده */
+function catGroupRenameApply(from, to) {
+  from = normText(from || ''); to = normText(to || '');
+  if (!from || !to || from === to) return 0;
+  var cats = liveCategories();
+  var now = nowISO();
+  var changed = 0;
+  for (var i = 0; i < cats.length; i++) {
+    var c = cats[i];
+    if (catGroupName(c) !== from) continue;
+    c.groupName = to;
+    c.updatedAt = now;
+    c._dirty = true;
+    changed++;
+  }
+  if (!changed) return 0;
+  /* وضعیت بازبودن سرگروه‌ها: کلید نام قدیمی به نام جدید منتقل می‌شود تا سرگروه تغییرنام‌یافته بسته/تنگ نشود */
+  var oldKey = catGroupKey(from), newKey = catGroupKey(to);
+  if (oldKey !== newKey) {
+    if (catGroupOpenState[oldKey]) catGroupOpenState[newKey] = true;
+    delete catGroupOpenState[oldKey];
+  }
+  invalidate();
+  save();
+  renderAll();
+  return changed;
+}
+
+/* ثبت فرم: اعتبارسنجی نام خالی → نام یکسان (بدون تغییر) → تأیید ادغام در صورت وجود سرگروه هم‌نام → اعمال */
+function catGroupRenameSubmit() {
+  var r = _catGroupRename;
+  if (!r) return false;
+  var inp = $('catGroupRenameInput');
+  if (inp && typeof inp.value === 'string') r.draft = inp.value;
+  var to = normText(r.draft);
+  if (!to) {
+    r.err = CAT_GROUP_RENAME_EMPTY_ERR; r.pendingMerge = '';
+    catGroupRenameRender(); catGroupRenameFocus();
+    return false;
+  }
+  if (to === r.from) { closeOverlay('catGroupRenameOverlay'); return false; }
+  var from = r.from;
+  var exists = catGroupRenameCount(to) > 0;
+  if (exists && r.pendingMerge !== to) {
+    r.err = ''; r.pendingMerge = to;
+    catGroupRenameRender(); catGroupRenameFocus();
+    return false;
+  }
+  closeOverlay('catGroupRenameOverlay');
+  var changed = catGroupRenameApply(from, to);
+  if (!changed) { toast('سرگروه «' + from + '» دستهٔ فعالی ندارد', 'error'); return false; }
+  toast(exists ? ('سرگروه «' + from + '» در «' + to + '» ادغام شد') : ('نام سرگروه «' + from + '» به «' + to + '» تغییر کرد'), 'ok');
+  return true;
+}
+
+/* با تایپ دوباره، خطای قبلی یا پیام ادغام پاک می‌شود تا بررسی از نو انجام شود */
+function catGroupRenameDraftChanged(val) {
+  var r = _catGroupRename;
+  if (!r) return;
+  r.draft = val == null ? '' : String(val);
+  if (!r.err && !r.pendingMerge) return;
+  r.err = ''; r.pendingMerge = '';
+  var errEl = $('catGroupRenameErr');
+  if (errEl) { errEl.className = 'cat-rename-err hidden'; errEl.textContent = ''; }
+  var mgEl = $('catGroupRenameMerge');
+  if (mgEl) { mgEl.className = 'notice amber cat-rename-merge hidden'; mgEl.innerHTML = ''; }
+  var btnEl = $('catGroupRenameSaveBtn');
+  if (btnEl) btnEl.textContent = 'ذخیرهٔ نام جدید';
+  var inpEl = $('catGroupRenameInput');
+  if (inpEl && inpEl.setAttribute) inpEl.setAttribute('aria-invalid', 'false');
 }
 
 function mergeJumpUnassigned() {
@@ -9708,6 +9873,9 @@ function handleAction(act, el) {
     case 'cat-group-import': catGroupImportRun(); break;
     case 'cat-groups-open-all': catGroupsSetOpen(true); break;
     case 'cat-groups-close-all': catGroupsSetOpen(false); break;
+    /* v32 — تغییر نام سرگروه دسته‌بندی از روی سربرگ سرگروه در تنظیمات */
+    case 'cat-group-rename': catGroupRenameOpen(el.getAttribute('data-group') || ''); break;
+    case 'cat-group-rename-save': catGroupRenameSubmit(); break;
     case 'demo-load':
       (function () {
         var hasData = live(state.categories).length > 0 || live(state.parties).length > 0 || live(state.transactions).length > 0 || live(state.accounts).length > 0;
@@ -9755,6 +9923,8 @@ function bindAppEvents() {
     var el = e.target.closest('[data-act]');
     if (!el) return;
     if (el.disabled) return;
+    /* v32: دکمهٔ ✏️ داخل <summary> سرگروه است و نباید سرگروه را باز/بسته کند */
+    if (el.getAttribute('data-act') === 'cat-group-rename') { e.preventDefault(); e.stopPropagation(); }
     handleAction(el.getAttribute('data-act'), el);
   });
 
@@ -9814,12 +9984,17 @@ function bindAppEvents() {
       return;
     }
     if (el.id === 'repCatSearch') { repCatQuery = el.value || ''; renderRepCatPicker(); return; }
+    if (el.id === 'catGroupRenameInput') { catGroupRenameDraftChanged(el.value); return; }
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target && e.target.id === 'pickAddInput') {
       e.preventDefault();
       pickerAddSubSave();
+    }
+    if (e.key === 'Enter' && e.target && e.target.id === 'catGroupRenameInput') {
+      e.preventDefault();
+      catGroupRenameSubmit();
     }
   });
 
@@ -9991,6 +10166,12 @@ var PA = {
   createSubcategoryInGroup: createSubcategoryInGroup,
   /* v30 — ادغام و جابه‌جایی دسته‌بندی‌ها + مهاجرت یک‌بارهٔ سرگروه‌ها */
   migrateV30CategoryGroups: migrateV30CategoryGroups,
+  /* v32 — تغییر نام سرگروه دسته‌بندی‌ها از سربرگ هر سرگروه در تنظیمات */
+  _catRename: {
+    open: catGroupRenameOpen, submit: catGroupRenameSubmit, apply: catGroupRenameApply,
+    html: catGroupRenameBodyHtml, render: catGroupRenameRender, count: catGroupRenameCount,
+    state: function () { return _catGroupRename; }
+  },
   _merge: {
     migrate: migrateV30CategoryGroups,
     mergeCategory: mergeCategoryInto, moveCategoryToGroup: moveCategoryToGroup, mergeGroup: mergeGroupInto,
